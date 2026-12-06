@@ -18,6 +18,7 @@ repo del agente (`joanavillarreal/agente-ga-web`); el historial anterior está a
 | `modulos.html` | Módulos | `/modulos` |
 | `planes.html` | Planes y comparativa de 21 filas (schema `FAQPage`) | `/planes` |
 | `comunidad.html` | Comunidad + formulario del **curso de IA** | `/comunidad` |
+| `webinars.html` | **Webinars y cursos**: próximos eventos con temario, oradores y un formulario de inscripción por evento. Las tarjetas salen de `data/eventos.json` (ver "Sumar un webinar o curso") | `/webinars` |
 | `asesoria.html` | Landing de la campaña de Demand Gen. `noindex`, sin menú | `/asesoria` |
 | `sistema-gestion-casas-de-repuestos.html` | **Landing de Google Ads.** 8 módulos con video, preguntas frecuentes, título según `?tema=` | `/sistema-gestion-casas-de-repuestos` |
 | `cerac-locro-2026.html` | Landing de evento vieja. No se tocó | `/cerac-locro-2026` |
@@ -60,6 +61,7 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    - demos (home, módulos, planes, asesoría): `boxer-home-2026`
    - curso de IA (comunidad): `boxer-clases-ia-2026`
    - landing de Ads: `boxer-landing-casas-de-repuestos-2026`
+   - webinars y cursos: `boxer-eventos-2026`
 
    Son públicos (cualquiera los ve en el código de la página), no son secretos,
    pero n8n descarta lo que no llegue con el valor exacto.
@@ -67,7 +69,8 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    `utm_*`, `gclid`, `formulario`, etc.) y los campos ocultos. n8n los lee por
    nombre. `tipo`/`tipo_negocio` y `tel`/`telefono` van duplicados a propósito.
 3. **Las URLs de los webhooks** de n8n (`.../webhook/home-boxer`,
-   `clases-ia-boxer`, `landing-alta-intencion`, `boxer-cerac`).
+   `clases-ia-boxer`, `landing-alta-intencion`, `boxer-cerac`,
+   `inscripcion-eventos`).
 4. **Los `value` del select de tipo de negocio.** Lo que se ve se puede cambiar;
    el `value` no: n8n lo busca por texto exacto para asignar el rubro en Bitrix,
    y si no coincide lo manda a "A definir" sin avisar (ya pasó: 21/09 al 01/10).
@@ -166,6 +169,26 @@ deploy contexts**:
 
 El proyecto de Netlify se llama `boxergestionsoftware`: la vista previa de una
 rama queda en `https://<rama>--boxergestionsoftware.netlify.app`.
+
+## Sumar un webinar o curso
+
+Los eventos de `/webinars` salen de **`data/eventos.json`**: sumar uno es copiar
+un bloque y cambiar los datos (título, `tipo` webinar/curso, `inicio` con hora
+de Argentina `-03:00`, `duracion_min`, modalidad, bajada, temario, para quién
+es, oradores, `cupo` e `imagen` opcionales). El `id` es el código del
+"Catálogo de webinars (n8n)" (`WEB-DDMM`): llega a n8n como `evento_id`.
+Después se corre `python3 scripts/eventos.py`, que reescribe las tarjetas, la
+agenda y los datos estructurados `Event` de `webinars.html` (escritos en el
+HTML para que Google los lea). Los eventos que ya terminaron no se muestran;
+si no queda ninguno aparece un aviso con el link al grupo de la comunidad.
+
+- `"borrador": true` muestra una etiqueta roja y **frena la publicación** en
+  `chequear.py` hasta que Joana confirme los textos.
+- `chequear.py` también frena si `webinars.html` no está al día con el JSON.
+- Las inscripciones van al webhook `inscripcion-eventos` con el token
+  `boxer-eventos-2026`. No cuentan como lead de demo: disparan la conversión
+  `BOXER_CONVERSION_INSCRIPCION` de `assets/google-ads.js` (mientras diga
+  `PENDIENTE` no se dispara) y el evento de Meta `InscripcionEvento`.
 
 ## Sumar una página nueva
 

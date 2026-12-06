@@ -37,6 +37,7 @@ Precios: [Planes y precios](https://boxergestion.com/planes)
 - [Módulos](https://boxergestion.com/modulos): todos los módulos, con videos del sistema real
 - [Planes y precios](https://boxergestion.com/planes): comparativa función por función de Común, Súper y Premium
 - [Comunidad Boxer](https://boxergestion.com/comunidad): comunidad de más de 600 repuesteros, eventos (Automechanika Buenos Aires) y curso gratuito de IA para casas de repuestos
+- [Webinars y cursos](https://boxergestion.com/webinars): próximos webinars y cursos gratuitos y en vivo, con temario, oradores e inscripción
 
 ## Preguntas frecuentes
 - **¿Hay que instalar algo?** No. Es 100 % web.

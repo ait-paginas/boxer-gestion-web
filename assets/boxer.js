@@ -327,6 +327,127 @@
     });
   }
 
+  /* ---------- webinars y cursos (webinars.html) ---------- */
+  /* Las tarjetas vienen escritas en el HTML por scripts/eventos.py. Aca solo se
+   * ocultan las que ya terminaron desde la ultima vez que se armo la pagina, y
+   * si no queda ninguna se muestra el aviso con el link a la comunidad.
+   */
+  function eventosVigentes() {
+    var ahora = Date.now();
+    var quedan = 0;
+    $$('article[data-evento-fin]').forEach(function (el) {
+      var fin = Date.parse(el.dataset.eventoFin);
+      if (fin && fin <= ahora) { el.hidden = true; } else { quedan++; }
+    });
+    $$('a[data-evento-fin]').forEach(function (el) {
+      var fin = Date.parse(el.dataset.eventoFin);
+      if (fin && fin <= ahora) el.hidden = true;
+    });
+    var vacio = $('[data-eventos-vacio]');
+    if (vacio && $$('article[data-evento-fin]').length) vacio.hidden = quedan > 0;
+  }
+
+  /* Formularios de inscripcion (data-bxevento). Van a un webhook propio de n8n
+   * (inscripcion-eventos), separado de los de demo: no tocan data-bxform, no
+   * cuentan como Lead ni disparan la conversion de demo. Reusan la atribucion
+   * de arriba (utm_*, gclid, aterrizaje) con llenarAtribucion().
+   */
+  function inscripciones() {
+    $$('[data-bxevento]').forEach(function (form) {
+      var exito = $('[data-si="enviado"]', form);
+      var pedido = $('[data-si="noEnviado"]', form);
+      var cajaError = $('[data-si="hayError"]', form);
+      var error = $('[data-error]', form);
+      var boton = $('button[type="submit"]', form);
+      var textoBoton = boton ? boton.innerHTML : '';
+
+      mostrar(exito, false);
+      mostrar(pedido, true);
+      mostrar(cajaError, false);
+      llenarAtribucion(form);
+
+      function fallar(msg) {
+        if (error) error.textContent = msg;
+        mostrar(cajaError, true);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        mostrar(cajaError, false);
+
+        var datos = {};
+        UTMS.concat(CLICK_IDS, ['token', 'formulario', 'pagina', 'referrer', 'aterrizaje',
+                                'evento_id', 'evento_titulo', 'evento_fecha', 'evento_tipo',
+                                'nombre', 'tel', 'email', 'negocio', 'tipo', 'ciudad'])
+          .forEach(function (k) {
+            var campo = form.elements[k];
+            if (campo) datos[k] = (campo.value || '').trim();
+          });
+        // Duplicados a proposito, igual que en los formularios de demo.
+        datos.telefono = datos.tel;
+        datos.tipo_negocio = datos.tipo;
+
+        var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo', 'ciudad']
+          .some(function (k) { return !datos[k]; });
+        if (falta) { fallar('Completá todos los campos para anotarte.'); return; }
+        if (datos.tel.replace(/\D/g, '').length < 8) {
+          fallar('Revisá el WhatsApp: falta el código de área.');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) {
+          fallar('Revisá el email: parece que le falta algo.');
+          return;
+        }
+
+        if (boton) { boton.disabled = true; boton.innerHTML = 'Enviando…'; }
+
+        fetch(form.dataset.webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        }).then(function (res) {
+          if (!res.ok) throw new Error('estado ' + res.status);
+          mostrar(pedido, false);
+          mostrar(exito, true);
+          if (window.dataLayer) {
+            window.dataLayer.push({
+              event: 'inscripcion_evento', formulario: datos.formulario,
+              evento_id: datos.evento_id
+            });
+          }
+          // Conversion de Google Ads "Inscripcion a webinar" (assets/google-ads.js).
+          // Mientras la accion no exista queda en PENDIENTE y no se dispara nada.
+          var conv = window.BOXER_CONVERSION_INSCRIPCION;
+          if (window.gtag && conv && conv.indexOf('PENDIENTE') === -1) {
+            window.gtag('event', 'conversion', { send_to: conv });
+          }
+          // Pixel de Meta: evento propio, separado del curso de IA de Comunidad.
+          if (window.fbq) {
+            window.fbq('trackCustom', 'InscripcionEvento', {
+              evento_id: datos.evento_id, evento_tipo: datos.evento_tipo,
+              content_name: datos.evento_titulo
+            });
+          }
+        }).catch(function () {
+          fallar('No pudimos enviar la inscripción. Probá de nuevo o escribinos por WhatsApp.');
+        }).then(function () {
+          if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+        });
+      });
+
+      var reset = $('[data-accion="reset"]', form);
+      if (reset) {
+        reset.addEventListener('click', function () {
+          form.reset();
+          llenarAtribucion(form);
+          mostrar(exito, false);
+          mostrar(pedido, true);
+          mostrar(cajaError, false);
+        });
+      }
+    });
+  }
+
   /* ---------- demo de Boxer + Claude ---------- */
   function chat() {
     var feed = $('[data-chat-feed]');
@@ -459,6 +580,8 @@
     carruseles();
     faq();
     formularios();
+    eventosVigentes();
+    inscripciones();
     chat();
   }
 

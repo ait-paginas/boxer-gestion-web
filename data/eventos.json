@@ -1,0 +1,76 @@
+{
+  "_como_se_usa": "Lista de webinars y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html). id = el codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM). inicio = fecha y hora de Argentina con -03:00. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true. Los eventos que ya terminaron no se muestran.",
+  "eventos": [
+    {
+      "id": "WEB-1012",
+      "borrador": true,
+      "tipo": "webinar",
+      "titulo": "Marketing con IA para casas de repuestos",
+      "bajada": "Aprendé a usar la inteligencia artificial para tener las redes de tu negocio activas y vender más, sin agencia y sin perder horas.",
+      "inicio": "2026-12-10T13:00:00-03:00",
+      "duracion_min": 60,
+      "modalidad": "Online y en vivo por Google Meet",
+      "gratis": true,
+      "cupo": null,
+      "para_quien": "Dueños, encargados o quien maneja las redes de una casa de repuestos, taller o lubricentro. No hace falta saber de IA ni de marketing.",
+      "temario": [
+        "Cómo usar Claude para sacar ideas de publicaciones para Instagram, Facebook y WhatsApp.",
+        "Escribir en minutos los textos de promos, ofertas e ingresos de mercadería, con el tono de tu negocio.",
+        "Armar un calendario de contenido semanal sin depender de una agencia.",
+        "Convertir tu stock (artículos parados, novedades) en contenido que vende.",
+        "Ejemplos en vivo y espacio para preguntas."
+      ],
+      "oradores": [
+        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" },
+        { "nombre": "Yamil Di Nocco", "rol": "Equipo Boxer" }
+      ],
+      "imagen": null
+    },
+    {
+      "id": "WEB-1712",
+      "borrador": true,
+      "tipo": "webinar",
+      "titulo": "Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude",
+      "bajada": "Para quienes ya usan Claude y quieren sacarle más provecho: ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.",
+      "inicio": "2026-12-17T13:00:00-03:00",
+      "duracion_min": 60,
+      "modalidad": "Online y en vivo por Google Meet",
+      "gratis": true,
+      "cupo": null,
+      "para_quien": "Quienes ya usan Claude en su negocio (por ejemplo, si hiciste el curso básico o alguno de nuestros webinars de IA). Nivel intermedio.",
+      "temario": [
+        "Qué es GitHub y cómo usarlo para guardar y ordenar tus instrucciones, plantillas y archivos de trabajo con Claude.",
+        "Rutinas: tareas que Claude hace solo y en el horario que le digas (reportes, recordatorios, seguimientos).",
+        "Buenas prácticas: cómo darle contexto, cuidar los datos de tu negocio y revisar lo que produce.",
+        "Casos reales del rubro y espacio para preguntas."
+      ],
+      "oradores": [],
+      "imagen": null
+    },
+    {
+      "id": "WEB-2812",
+      "borrador": true,
+      "tipo": "webinar",
+      "titulo": "¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA",
+      "bajada": "Ordená la cuenta corriente de tus clientes con IA: sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.",
+      "inicio": "2026-12-28T13:00:00-03:00",
+      "duracion_min": 60,
+      "modalidad": "Online y en vivo por Google Meet",
+      "gratis": true,
+      "cupo": null,
+      "para_quien": "Quienes llevan la cuenta corriente y las cobranzas en casas de repuestos, talleres y lubricentros.",
+      "temario": [
+        "Ver en un solo lugar quién te debe, cuánto y desde cuándo.",
+        "Decidir a quién cobrarle primero según el monto, la antigüedad y cómo viene pagando cada cliente.",
+        "Armar mensajes de cobranza claros y amables, listos para mandar por WhatsApp.",
+        "Una rutina semanal de seguimiento para que la deuda no se acumule.",
+        "Ejemplos con datos de una repuestera y espacio para preguntas."
+      ],
+      "oradores": [
+        { "nombre": "Luciana Canteli", "rol": "Asesora comercial de Boxer" },
+        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" }
+      ],
+      "imagen": null
+    }
+  ]
+}

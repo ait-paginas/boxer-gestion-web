@@ -36,8 +36,15 @@ WEBHOOKS = {
     "https://diegooabanto.app.n8n.cloud/webhook/clases-ia-boxer",
     "https://diegooabanto.app.n8n.cloud/webhook/landing-alta-intencion",
     "https://diegooabanto.app.n8n.cloud/webhook/boxer-cerac",
+    "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos",
 }
-TOKENS = {"boxer-home-2026", "boxer-clases-ia-2026", "boxer-landing-casas-de-repuestos-2026"}
+TOKENS = {"boxer-home-2026", "boxer-clases-ia-2026", "boxer-landing-casas-de-repuestos-2026",
+          "boxer-eventos-2026"}
+# Webhooks que la web ya usa pero que todavia no se confirmo que existan en n8n.
+# Avisan en cada chequeo. Sacarlos de aca cuando el flujo este activo y probado.
+WEBHOOKS_PENDIENTES = {
+    "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos",
+}
 GOOGLE_ADS_ID = "AW-432396317"
 META_PIXEL_ID = "1084727415780829"
 # Paginas viejas que no siguen el estandar actual: solo se chequea que no cambien.
@@ -164,6 +171,9 @@ def chequear_pagina(pag: str, base_txt: str | None):
     for w in h["webhooks"]:
         if w not in WEBHOOKS:
             errores.append(f"{pag}: webhook desconocido {w} (hay que crearlo en n8n antes)")
+        elif w in WEBHOOKS_PENDIENTES:
+            avisos.append(f"{pag}: el webhook {w} todavia no esta confirmado en n8n: "
+                          "no publicar hasta que el flujo este activo y probado")
     for t in h["tokens"]:
         if t not in TOKENS:
             errores.append(f"{pag}: token desconocido '{t}': n8n va a descartar los envios")
@@ -222,6 +232,22 @@ def main():
     for js in ("assets/google-ads.js", "assets/meta-pixel.js", "assets/boxer.js"):
         if js in en_base and git("diff", "--stat", args.base, "--", js).strip():
             protegidos.append(f"{js} · el archivo cambio (etiquetas / formularios)")
+
+    # Webinars y cursos: la pagina sale de data/eventos.json
+    if os.path.exists(os.path.join(RAIZ, "webinars.html")):
+        r = subprocess.run([sys.executable, os.path.join(RAIZ, "scripts", "eventos.py"), "--check"],
+                           cwd=RAIZ, capture_output=True, text=True)
+        if r.returncode != 0:
+            errores.append("webinars.html: " + (r.stdout or r.stderr).strip())
+        try:
+            import json
+            with open(os.path.join(RAIZ, "data", "eventos.json"), encoding="utf-8") as fh:
+                for ev in json.load(fh).get("eventos", []):
+                    if ev.get("borrador"):
+                        errores.append(f"data/eventos.json: {ev.get('id')} sigue en borrador "
+                                       "(Joana tiene que confirmar los textos y pasarlo a false)")
+        except (OSError, ValueError) as ex:
+            errores.append(f"data/eventos.json: no se pudo leer ({ex})")
 
     # Sitemap
     for loc in re.findall(r"<loc>https://boxergestion\.com/([^<]*)</loc>", leer("sitemap.xml")):

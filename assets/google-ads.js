@@ -29,6 +29,13 @@
   window.gtag('config', ID);
   if (ETIQUETA) window.BOXER_CONVERSION = ID + '/' + ETIQUETA;
 
+  // Inscripciones a webinars y cursos (webinars.html). PENDIENTE: Joana crea la
+  // accion "Inscripcion a webinar" en Google Ads y se pega aca su etiqueta (la
+  // parte despues de la barra del send_to). Mientras diga PENDIENTE, boxer.js
+  // no dispara esta conversion.
+  var ETIQUETA_INSCRIPCION = 'PENDIENTE';
+  window.BOXER_CONVERSION_INSCRIPCION = ID + '/' + ETIQUETA_INSCRIPCION;
+
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID);
