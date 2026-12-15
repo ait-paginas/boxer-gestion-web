@@ -41,7 +41,7 @@ SITEMAP = "sitemap.xml"
 SITIO = "https://boxergestion.com"
 ART = dt.timezone(dt.timedelta(hours=-3))
 MARCA_GENERADO = "<!-- GENERADO por scripts/eventos.py desde data/eventos.json: no editar a mano -->"
-COMUNIDAD = "https://chat.whatsapp.com/JvZ0bDoFU16L9edRbBVFwM"
+INSTAGRAM = "https://www.instagram.com/boxergestion/"
 
 # Tienen que coincidir con lo que espera el flujo de n8n `inscripcion-eventos`.
 WEBHOOK = "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos"
@@ -155,19 +155,53 @@ def chip(texto, color, fondo, icono=None):
             f'text-transform:uppercase;color:{color};background:{fondo};padding:6px 12px;border-radius:999px">{ic}{e(texto)}</span>')
 
 
-def chips(ev, en_vivo=True):
-    out = [chip(f"{tipo_txt(ev)} en vivo" if en_vivo else tipo_txt(ev), "#3368B2", "#E6EEF8", icono_tipo(ev))]
-    if ev.get("gratis", True):
-        out.append(chip("Gratis", "#0B3D22", "#BDF0D5"))
+def chips(ev, en_vivo=True, solo_estado=False):
+    """solo_estado: sin tipo ni 'Gratis' (en las tarjetas ya lo dice la portada)."""
+    out = []
+    if not solo_estado:
+        out.append(chip(f"{tipo_txt(ev)} en vivo" if en_vivo else tipo_txt(ev), "#3368B2", "#E6EEF8", icono_tipo(ev)))
+        if ev.get("gratis", True):
+            out.append(chip("Gratis", "#0B3D22", "#BDF0D5"))
     if ev.get("completo") and en_vivo:
         out.append(chip("Cupo completo", "#B96B10", "#FCE8CE"))
     if ev.get("borrador"):
-        out.append(chip("Borrador: textos a confirmar", "#fff", "#C4183C"))
+        out.append(chip("Borrador: Textos a confirmar", "#fff", "#C4183C"))
     return "".join(out)
 
 
+PORTADAS = {  # fondo, color de acento
+    "workshop": ("linear-gradient(135deg,#E2881C 0%,#B96B10 100%)", "#FFE3BF"),
+    "webinar": ("linear-gradient(135deg,#18163D 0%,#3368B2 100%)", "#F3B975"),
+    "curso": ("linear-gradient(135deg,#0E6B45 0%,#17C671 100%)", "#E1F7EC"),
+    "charla": ("linear-gradient(135deg,#2E2C5C 0%,#6B4FB3 100%)", "#F3B975"),
+}
+
+
+def portada(ev, pasado=False):
+    """Portada de la tarjeta: la imagen del evento si tiene, si no una armada
+    con el tipo, la fecha y el tema."""
+    gris = "filter:grayscale(.35);" if pasado else ""
+    if ev.get("imagen"):
+        return (f'<div style="aspect-ratio:16/9;background:#E4E3F0;{gris}"><img src="{e(ev["imagen"])}" alt="{e(ev["titulo"])}" '
+                f'loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover"></div>')
+    fondo, acento = PORTADAS[ev["tipo"]]
+    d = local(ev["_inicio"])
+    fecha = ev.get("fecha_texto") or f"{DIAS[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]}"
+    return f'''<div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:{fondo};color:#fff;{gris}">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">{icono_tipo(ev)}</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:{acento}">{e(tipo_txt(ev))}{"" if pasado else " en vivo"} · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">{e(ev.get("portada_texto") or ev["titulo"])}</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">{e(fecha)}{"" if ev.get("fecha_texto") else " · " + hora(ev["_inicio"]) + " hs"}</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
+      </div>'''
+
+
 def campo(etiqueta, control):
-    return f'<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">{etiqueta}{control}</label>'
+    return f'<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>{etiqueta}</span>{control}</label>'
 
 
 def ocultos():
@@ -193,7 +227,7 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
         fijos = ('<input type="hidden" name="evento_titulo" value="">\n'
                  '<input type="hidden" name="evento_fecha" value="">\n'
                  '<input type="hidden" name="evento_tipo" value="">')
-        selector = campo("¿A cuál te querés anotar?",
+        selector = campo("¿A cuál te querés anotar? <span style=\"color:#C4183C\">*</span>",
                          f'<select name="evento_id" style="{ESTILO_INPUT}" required><option value="">Elegí la fecha</option>{opciones}</select>')
         nota = "Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de lo que elegiste."
     return f'''<form id="inscripcion" data-formcard="" data-bxevento="" data-webhook="{WEBHOOK}" data-token="{TOKEN}" data-formulario="{e(formulario_id)}" style="scroll-margin-top:96px;background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
@@ -209,12 +243,12 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
         <div style="display:flex;flex-direction:column;gap:14px">
           <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">{titulo}</div>
           {selector}
-          {campo("Nombre y apellido", f'<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="{ESTILO_INPUT}" required>')}
-          {campo("WhatsApp", f'<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="{ESTILO_INPUT};font-variant-numeric:tabular-nums" required>')}
-          {campo("Email", f'<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="{ESTILO_INPUT}" required>')}
-          {campo("Nombre del negocio", f'<input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="{ESTILO_INPUT}" required>')}
-          {campo("Tipo de negocio", f'<select name="tipo" style="{ESTILO_INPUT}" required>{tipos}</select>')}
-          {campo("Ciudad", f'<input name="ciudad" autocomplete="address-level2" placeholder="Córdoba" style="{ESTILO_INPUT}" required>')}
+          <div style="font-size:12px;color:#6B6A89;margin-top:-6px">Los campos con <span style="color:#C4183C">*</span> son obligatorios.</div>
+          {campo("Nombre y apellido <span style=\"color:#C4183C\">*</span>", f'<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="{ESTILO_INPUT}" required>')}
+          {campo("WhatsApp <span style=\"color:#C4183C\">*</span>", f'<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="{ESTILO_INPUT};font-variant-numeric:tabular-nums" required>')}
+          {campo("Email <span style=\"color:#C4183C\">*</span>", f'<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="{ESTILO_INPUT}" required>')}
+          {campo("Nombre del negocio <span style=\"color:#C4183C\">*</span>", f'<input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="{ESTILO_INPUT}" required>')}
+          {campo("Tipo de negocio <span style=\"color:#C4183C\">*</span>", f'<select name="tipo" style="{ESTILO_INPUT}" required>{tipos}</select>')}
           <div data-si="hayError" style="display:contents">
             <div style="font-size:13px;font-weight:600;color:#C4183C"><span data-error></span></div>
           </div>
@@ -229,36 +263,40 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
 
 def tarjeta_proxima(ev):
     """Tarjeta de la agenda: lleva a la pagina del evento."""
-    d = local(ev["_inicio"])
     href = f'{ev["pagina"]}.html' if ev.get("pagina") else "#inscripcion"
     oradores = " y ".join(o["nombre"] for o in ev.get("oradores", []))
     linea_or = f'<div style="font-size:13px;color:#6B6A89;margin-top:10px">Con {e(oradores)}</div>' if oradores else ""
     accion = "Ver detalle e inscribirme" if not ev.get("completo") else "Ver detalle"
-    return f'''    <a href="{href}" data-evento-fin="{ev["_fin"].isoformat()}" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">{e(MESES[d.month - 1][:3])}</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">{d.day}</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">{e(DIAS[d.weekday()][:3])}</span></span>
-        <div style="display:flex;flex-wrap:wrap;gap:6px">{chips(ev)}</div>
+    return f'''    <a href="{href}" data-evento-fin="{ev["_fin"].isoformat()}" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;overflow:hidden;color:#18163D;transition:box-shadow .2s">
+      {portada(ev)}
+      <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
+        {f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">{chips(ev, solo_estado=True)}</div>' if chips(ev, solo_estado=True) else ""}
+        <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">{e(ev["titulo"])}</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">{e(ev["bajada"])}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">event</i>{e(fecha_corta(ev))} · {hora(ev["_inicio"])} hs</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">timer</i>{e(duracion(ev))}</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>{e("Online" if online(ev) else ev.get("modalidad", ""))}</span>
+        </div>
+        {linea_or}
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">{accion}<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
       </div>
-      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">{e(ev["titulo"])}</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">{e(ev["bajada"])}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>{hora(ev["_inicio"])} hs · {e(duracion(ev))}</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>{e("Online" if online(ev) else ev.get("modalidad", ""))}</span>
-      </div>
-      {linea_or}
-      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">{accion}<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
     </a>'''
 
 
 def tarjeta_pasada(ev):
     oradores = " y ".join(o["nombre"] for o in ev.get("oradores", []))
     linea_or = f'<div style="font-size:13px;color:#6B6A89;margin-top:10px">Con {e(oradores)}</div>' if oradores else ""
-    return f'''    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;padding:24px">
-      <div style="display:flex;flex-wrap:wrap;gap:6px">{chip(tipo_txt(ev), "#4A4770", "#ECECF1", icono_tipo(ev))}{chip("Realizado", "#0B3D22", "#E1F7EC", "check")}{chip("Borrador: textos a confirmar", "#fff", "#C4183C") if ev.get("borrador") else ""}</div>
-      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:16px">{e(fecha_larga(ev))} de {local(ev["_inicio"]).year}</div>
-      <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
-      {linea_or}
+    borrador = chip("Borrador: Textos a confirmar", "#fff", "#C4183C") if ev.get("borrador") else ""
+    return f'''    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;overflow:hidden">
+      {portada(ev, pasado=True)}
+      <div style="padding:20px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px">{chip("Realizado", "#0B3D22", "#E1F7EC", "check")}{borrador}</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">{e(fecha_larga(ev))} de {local(ev["_inicio"]).year}</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
+        {linea_or}
+      </div>
     </div>'''
 
 
@@ -282,8 +320,8 @@ def vacio(prox):
     return f'''<div data-eventos-vacio=""{oculto} style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;text-align:center;margin-top:40px">
   <i class="material-icons" style="font-size:40px;color:#E2881C">event_available</i>
   <div style="font-size:24px;font-weight:800;color:#18163D;margin-top:12px;letter-spacing:-.01em">Por ahora no hay fechas nuevas.</div>
-  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars, workshops y cursos. Sumate al grupo de la comunidad y te avisamos apenas abramos la inscripción.</p>
-  <a href="{COMUNIDAD}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo de la comunidad</a>
+  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars, workshops y cursos. Seguinos en Instagram y enterate apenas abramos la inscripción.</p>
+  <a href="{INSTAGRAM}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#18163D;color:#fff;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh2"><i class="material-icons" style="font-size:20px">photo_camera</i>Seguir a Boxer en Instagram</a>
 </div>'''
 
 
@@ -357,7 +395,7 @@ def partes_hub(prox, pasados):
     <div data-ctr-m="">
       <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;background:#FCE8CE;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">event</i>Inscripción rápida</div>
       <h2 style="font-size:clamp(30px,3.4vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:18px 0 0;color:#18163D;text-wrap:pretty">¿Ya sabés a cuál querés ir? Anotate acá.</h2>
-      <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Elegí la fecha en el formulario y te reservamos el lugar. Los workshops son en grupos chicos: los cupos se llenan rápido.</p>
+      <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Elegí la fecha en el formulario y te reservamos el lugar. Los workshops son en grupos chicos: Los cupos se llenan rápido.</p>
     </div>
     {formulario(FORM_GENERAL, "Reservá tu lugar gratis", "Te reservamos el lugar. Antes de la fecha te mandamos el link para conectarte.", opciones=ops)}
   </div>
@@ -421,8 +459,8 @@ def pagina_evento(ev, prox, ahora, c):
     if ev.get("oradores"):
         oradores = "\n".join(
             f'''      <div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px">
-        <span style="flex:none;width:56px;height:56px;border-radius:50%;background:#18163D;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px">{e(iniciales(o["nombre"]))}</span>
-        <div><div style="font-size:17px;font-weight:800;color:#18163D">{e(o["nombre"])}</div><div style="font-size:14px;font-weight:600;color:#B96B10;margin-top:2px">{e(o.get("rol", ""))}</div>{f'<p style="font-size:14px;line-height:1.55;color:#4A4770;margin:8px 0 0">{e(o["bio"])}</p>' if o.get("bio") else ""}</div>
+        {f'<img src="{e(o["foto"])}" alt="{e(o["nombre"])}" loading="lazy" style="flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover">' if o.get("foto") else f'<span style="flex:none;width:56px;height:56px;border-radius:50%;background:#18163D;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px">{e(iniciales(o["nombre"]))}</span>'}
+        <div><div style="font-size:17px;font-weight:800;color:#18163D">{e(o["nombre"])}</div>{f'<div style="font-size:14px;font-weight:600;color:#B96B10;margin-top:2px">{e(o["rol"])}</div>' if o.get("rol") else ""}{f'<p style="font-size:14px;line-height:1.55;color:#4A4770;margin:8px 0 0">{e(o["bio"])}</p>' if o.get("bio") else ""}</div>
       </div>''' for o in ev["oradores"])
     else:
         oradores = '      <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;font-size:15px;color:#4A4770">Equipo de Boxer Gestión (a confirmar).</div>'
@@ -440,9 +478,16 @@ def pagina_evento(ev, prox, ahora, c):
     bloque_pasado = f'''<div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
       <i class="material-icons" style="font-size:40px;color:#17C671">task_alt</i>
       <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Este {tipo.lower()} ya se realizó</div>
-      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Gracias a todos los que participaron. Mirá las próximas fechas o sumate al grupo de la comunidad para enterarte del próximo.</p>
+      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Gracias a todos los que participaron. Mirá las próximas fechas o seguinos en Instagram para enterarte del próximo.</p>
       <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver próximas fechas</a>
     </div>'''
+    bonus = ""
+    if ev.get("bonus"):
+        bonus = f'''
+      <div style="display:flex;gap:14px;align-items:flex-start;background:#FEF5E8;border:1px solid #F3B975;border-radius:16px;padding:18px 20px;margin-top:4px">
+        <i class="material-icons" style="font-size:26px;color:#E2881C;flex:none">redeem</i>
+        <div><div style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B96B10">Bonus</div><div style="font-size:16px;line-height:1.5;color:#2E2C5C;margin-top:4px">{e(ev["bonus"])}</div></div>
+      </div>'''
     otros = [o for o in prox if o is not ev and o.get("pagina")]
     seccion_otros = ""
     if otros:
@@ -543,7 +588,7 @@ def pagina_evento(ev, prox, ahora, c):
       <p style="font-size:16px;line-height:1.6;color:#2E2C5C;margin:12px 0 0;text-wrap:pretty">{e(ev["para_quien"])}</p>
     </div>
     <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#2E2C5C">
-{temario}
+{temario}{bonus}
     </ul>
   </div>
 </section>
@@ -557,27 +602,37 @@ def pagina_evento(ev, prox, ahora, c):
   </div>
 </section>
 
-<!-- COMO FUNCIONA -->
+<!-- QUIENES SOMOS -->
 <section style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
-  <div style="{KICKER}">Cómo funciona</div>
-  <h2 style="{H2}">Anotarte te lleva un minuto.</h2>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px">
-    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">edit_note</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">1. Completá el formulario</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Tus datos y los de tu negocio. Es gratis.</p></div>
-    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">mark_chat_read</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">2. Te llega el link</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Antes de la fecha te mandamos el link para conectarte y un recordatorio.</p></div>
-    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">videocam</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">3. Conectate y preguntá</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Desde la compu o el celular, sin instalar nada. Hay espacio para tus preguntas.</p></div>
+  <div data-cardpad="" style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center">
+    <div>
+      <div style="{KICKER}">Quiénes somos</div>
+      <h2 style="{H2}">Somos Boxer Gestión</h2>
+      <p style="font-size:16px;line-height:1.65;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Boxer Gestión es el sistema de gestión hecho para casas de repuestos, talleres y lubricentros de Argentina. Stock, ventas, facturación ARCA, listas de precios de proveedores, cuentas corrientes y Mercado Libre en un solo lugar, 100 % web.</p>
+      <p style="font-size:16px;line-height:1.65;color:#4A4770;margin:12px 0 0;text-wrap:pretty">Además del software, armamos webinars y workshops gratuitos para que el rubro aproveche la tecnología y la inteligencia artificial en el día a día.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+        <a href="index.html" style="display:inline-flex;align-items:center;gap:8px;background:#18163D;color:#fff;font-weight:700;font-size:15px;padding:13px 20px;border-radius:999px" class="bxh2">Conocé Boxer Gestión<i class="material-icons" style="font-size:18px">arrow_forward</i></a>
+        <a href="index.html#contacto" style="display:inline-flex;align-items:center;background:#fff;border:1px solid #DCDBE3;color:#18163D;font-weight:700;font-size:15px;padding:13px 20px;border-radius:999px" class="bxh7">Pedir una demo</a>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px">
+      <div style="background:#F9F9F9;border-radius:16px;padding:20px 22px"><div style="font-size:34px;font-weight:800;color:#18163D;letter-spacing:-.02em">+600</div><div style="font-size:14px;color:#4A4770;margin-top:2px">repuesteras, talleres y lubricentros ya usan Boxer</div></div>
+      <div style="background:#F9F9F9;border-radius:16px;padding:20px 22px"><div style="font-size:34px;font-weight:800;color:#E2881C;letter-spacing:-.02em">+2.000</div><div style="font-size:14px;color:#4A4770;margin-top:2px">listas de precios de proveedores en actualización constante</div></div>
+      <div style="background:#F9F9F9;border-radius:16px;padding:20px 22px"><div style="font-size:34px;font-weight:800;color:#3368B2;letter-spacing:-.02em">100 %</div><div style="font-size:14px;color:#4A4770;margin-top:2px">web: Sin instalar nada, desde cualquier compu o sucursal</div></div>
+    </div>
   </div>
 </section>
 {seccion_otros}
 
-<!-- COMUNIDAD -->
+<!-- INSTAGRAM -->
 <section style="max-width:1200px;margin:0 auto;padding:96px 40px 0">
   <div data-cardpad="" style="background:#18163D;color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px;align-items:center">
     <div>
       <h2 style="font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:pretty">Enterate primero de las próximas fechas.</h2>
-      <p style="font-size:15px;line-height:1.6;color:#BFBDDC;margin:14px 0 0;text-wrap:pretty">En el grupo de WhatsApp de la comunidad Boxer avisamos cada webinar y workshop nuevo antes que en ningún lado.</p>
+      <p style="font-size:15px;line-height:1.6;color:#BFBDDC;margin:14px 0 0;text-wrap:pretty">Seguinos en Instagram: Ahí anunciamos cada webinar y workshop nuevo, y compartimos tips de gestión e IA para el rubro.</p>
     </div>
     <div style="justify-self:end" data-ctr-m="">
-      <a href="{COMUNIDAD}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo</a>
+      <a href="{INSTAGRAM}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3"><i class="material-icons" style="font-size:20px">photo_camera</i>Seguir a Boxer en Instagram</a>
     </div>
   </div>
 </section>

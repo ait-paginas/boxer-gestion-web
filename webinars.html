@@ -235,61 +235,105 @@ form{margin:0}
   <h2 style="font-size:clamp(28px,3.2vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.025em;margin:14px auto 0;color:#18163D;text-align:center;text-wrap:balance;max-width:720px">Elegí el que te sirve y mirá el detalle.</h2>
 <!-- EVENTOS:AGENDA:INICIO (lo genera scripts/eventos.py desde data/eventos.json: no editar a mano) -->
   <div data-agenda="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:40px">
-    <a href="webinar-ia-avanzada-claude.html" data-evento-fin="2026-12-17T14:00:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">dic</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">17</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">jue</span></span>
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3368B2;background:#E6EEF8;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">videocam</i>Webinar en vivo</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#BDF0D5;padding:6px 12px;border-radius:999px">Gratis</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
+    <a href="webinar-ia-avanzada-claude.html" data-evento-fin="2026-12-17T14:00:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;overflow:hidden;color:#18163D;transition:box-shadow .2s">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#18163D 0%,#3368B2 100%);color:#fff;">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">videocam</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#F3B975">Webinar en vivo · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">IA avanzada con Claude</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Jueves 17 de diciembre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
-      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Para quienes ya usan Claude y quieren sacarle más provecho: ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>13:00 hs · 1 hora</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+      <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Para quienes ya usan Claude y quieren sacarle más provecho: Ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">event</i>Jue 17/12 · 13:00 hs</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">timer</i>1 hora</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+        </div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Diego Abanto y Nahuel Salomón</div>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
       </div>
-      
-      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
     </a>
-    <a href="workshop-ia-22-diciembre.html" data-evento-fin="2026-12-22T14:30:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">dic</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">22</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">mar</span></span>
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3368B2;background:#E6EEF8;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">groups</i>Workshop en vivo</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#BDF0D5;padding:6px 12px;border-radius:999px">Gratis</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
+    <a href="workshop-ia-22-diciembre.html" data-evento-fin="2026-12-22T14:30:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;overflow:hidden;color:#18163D;transition:box-shadow .2s">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#E2881C 0%,#B96B10 100%);color:#fff;">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">groups</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#FFE3BF">Workshop en vivo · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Workshop de IA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Martes 22 de diciembre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
-      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">Workshop IA para Casas de Repuestos</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Un workshop práctico en grupo chico para entender cómo funciona la inteligencia artificial y empezar a aplicarla en tu negocio, con ejemplos reales de casas de repuestos.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>13:00 hs · 1 hora y media</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+      <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">Workshop IA para Casas de Repuestos</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">event</i>Mar 22/12 · 13:00 hs</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">timer</i>1 hora y media</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+        </div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal y Yamila Sampedro</div>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
       </div>
-      <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal y Yamila Sampedro</div>
-      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
     </a>
-    <a href="webinar-cuenta-corriente-ia.html" data-evento-fin="2026-12-28T14:00:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">dic</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">28</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">lun</span></span>
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3368B2;background:#E6EEF8;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">videocam</i>Webinar en vivo</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#BDF0D5;padding:6px 12px;border-radius:999px">Gratis</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
+    <a href="webinar-cuenta-corriente-ia.html" data-evento-fin="2026-12-28T14:00:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;overflow:hidden;color:#18163D;transition:box-shadow .2s">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#18163D 0%,#3368B2 100%);color:#fff;">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">videocam</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#F3B975">Webinar en vivo · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Cuenta corriente con IA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Lunes 28 de diciembre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
-      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Ordená la cuenta corriente de tus clientes con IA: sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>13:00 hs · 1 hora</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+      <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Ordená la cuenta corriente de tus clientes con IA: Sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">event</i>Lun 28/12 · 13:00 hs</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">timer</i>1 hora</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+        </div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Luciana Canteli y Joana Villarreal</div>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
       </div>
-      <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Luciana Canteli y Joana Villarreal</div>
-      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
     </a>
-    <a href="workshop-ia-29-diciembre.html" data-evento-fin="2026-12-29T14:30:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">dic</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">29</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">mar</span></span>
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#3368B2;background:#E6EEF8;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">groups</i>Workshop en vivo</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#BDF0D5;padding:6px 12px;border-radius:999px">Gratis</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
+    <a href="workshop-ia-29-diciembre.html" data-evento-fin="2026-12-29T14:30:00-03:00" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;overflow:hidden;color:#18163D;transition:box-shadow .2s">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#E2881C 0%,#B96B10 100%);color:#fff;">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">groups</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#FFE3BF">Workshop en vivo · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Workshop de IA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Martes 29 de diciembre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
-      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">Workshop IA para Casas de Repuestos</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Un workshop práctico en grupo chico para entender cómo funciona la inteligencia artificial y empezar a aplicarla en tu negocio, con ejemplos reales de casas de repuestos.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>13:00 hs · 1 hora y media</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+      <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">Workshop IA para Casas de Repuestos</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">event</i>Mar 29/12 · 13:00 hs</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">timer</i>1 hora y media</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>Online</span>
+        </div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal y Yamila Sampedro</div>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
       </div>
-      <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal y Yamila Sampedro</div>
-      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">Ver detalle e inscribirme<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
     </a>
   </div>
 <!-- EVENTOS:AGENDA:FIN -->
@@ -297,8 +341,8 @@ form{margin:0}
 <div data-eventos-vacio="" hidden style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;text-align:center;margin-top:40px">
   <i class="material-icons" style="font-size:40px;color:#E2881C">event_available</i>
   <div style="font-size:24px;font-weight:800;color:#18163D;margin-top:12px;letter-spacing:-.01em">Por ahora no hay fechas nuevas.</div>
-  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars, workshops y cursos. Sumate al grupo de la comunidad y te avisamos apenas abramos la inscripción.</p>
-  <a href="https://chat.whatsapp.com/JvZ0bDoFU16L9edRbBVFwM" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo de la comunidad</a>
+  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars, workshops y cursos. Seguinos en Instagram y enterate apenas abramos la inscripción.</p>
+  <a href="https://www.instagram.com/boxergestion/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#18163D;color:#fff;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh2"><i class="material-icons" style="font-size:20px">photo_camera</i>Seguir a Boxer en Instagram</a>
 </div>
 <!-- EVENTOS:VACIO:FIN -->
 </section>
@@ -310,7 +354,7 @@ form{margin:0}
     <div data-ctr-m="">
       <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;background:#FCE8CE;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">event</i>Inscripción rápida</div>
       <h2 style="font-size:clamp(30px,3.4vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:18px 0 0;color:#18163D;text-wrap:pretty">¿Ya sabés a cuál querés ir? Anotate acá.</h2>
-      <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Elegí la fecha en el formulario y te reservamos el lugar. Los workshops son en grupos chicos: los cupos se llenan rápido.</p>
+      <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Elegí la fecha en el formulario y te reservamos el lugar. Los workshops son en grupos chicos: Los cupos se llenan rápido.</p>
     </div>
     <form id="inscripcion" data-formcard="" data-bxevento="" data-webhook="https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos" data-token="boxer-eventos-2026" data-formulario="eventos-general" style="scroll-margin-top:96px;background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
       <div data-si="enviado" style="display:contents">
@@ -324,13 +368,13 @@ form{margin:0}
       <div data-si="noEnviado" style="display:contents">
         <div style="display:flex;flex-direction:column;gap:14px">
           <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">Reservá tu lugar gratis</div>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">¿A cuál te querés anotar?<select name="evento_id" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí la fecha</option><optgroup label="Workshops"><option value="WS-2212" data-titulo="Workshop IA para Casas de Repuestos" data-fecha="2026-12-22T13:00:00-03:00" data-tipo="workshop" data-evento-fin="2026-12-22T14:30:00-03:00">Mar 22/12 · 13:00 hs · Workshop IA para Casas de Repuestos</option><option value="WS-2912" data-titulo="Workshop IA para Casas de Repuestos" data-fecha="2026-12-29T13:00:00-03:00" data-tipo="workshop" data-evento-fin="2026-12-29T14:30:00-03:00">Mar 29/12 · 13:00 hs · Workshop IA para Casas de Repuestos</option></optgroup><optgroup label="Webinars"><option value="WEB-1712" data-titulo="Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude" data-fecha="2026-12-17T13:00:00-03:00" data-tipo="webinar" data-evento-fin="2026-12-17T14:00:00-03:00">Jue 17/12 · 13:00 hs · Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude</option><option value="WEB-2812" data-titulo="¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA" data-fecha="2026-12-28T13:00:00-03:00" data-tipo="webinar" data-evento-fin="2026-12-28T14:00:00-03:00">Lun 28/12 · 13:00 hs · ¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA</option></optgroup></select></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">Nombre y apellido<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">WhatsApp<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9;font-variant-numeric:tabular-nums" required></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">Email<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">Nombre del negocio<input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">Tipo de negocio<select name="tipo" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí una opción</option><option value="Casa de repuestos">Repuestera</option><option value="Taller Mecánico">Taller</option><option value="Lubricentro">Lubricentro</option><option value="Otro">Otro</option></select></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">Ciudad<input name="ciudad" autocomplete="address-level2" placeholder="Córdoba" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>¿A cuál te querés anotar? <span style="color:#C4183C">*</span></span><select name="evento_id" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí la fecha</option><optgroup label="Workshops"><option value="WS-2212" data-titulo="Workshop IA para Casas de Repuestos" data-fecha="2026-12-22T13:00:00-03:00" data-tipo="workshop" data-evento-fin="2026-12-22T14:30:00-03:00">Mar 22/12 · 13:00 hs · Workshop IA para Casas de Repuestos</option><option value="WS-2912" data-titulo="Workshop IA para Casas de Repuestos" data-fecha="2026-12-29T13:00:00-03:00" data-tipo="workshop" data-evento-fin="2026-12-29T14:30:00-03:00">Mar 29/12 · 13:00 hs · Workshop IA para Casas de Repuestos</option></optgroup><optgroup label="Webinars"><option value="WEB-1712" data-titulo="Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude" data-fecha="2026-12-17T13:00:00-03:00" data-tipo="webinar" data-evento-fin="2026-12-17T14:00:00-03:00">Jue 17/12 · 13:00 hs · Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude</option><option value="WEB-2812" data-titulo="¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA" data-fecha="2026-12-28T13:00:00-03:00" data-tipo="webinar" data-evento-fin="2026-12-28T14:00:00-03:00">Lun 28/12 · 13:00 hs · ¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA</option></optgroup></select></label>
+          <div style="font-size:12px;color:#6B6A89;margin-top:-6px">Los campos con <span style="color:#C4183C">*</span> son obligatorios.</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Nombre y apellido <span style="color:#C4183C">*</span></span><input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>WhatsApp <span style="color:#C4183C">*</span></span><input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9;font-variant-numeric:tabular-nums" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Email <span style="color:#C4183C">*</span></span><input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Nombre del negocio <span style="color:#C4183C">*</span></span><input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Tipo de negocio <span style="color:#C4183C">*</span></span><select name="tipo" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí una opción</option><option value="Casa de repuestos">Repuestera</option><option value="Taller Mecánico">Taller</option><option value="Lubricentro">Lubricentro</option><option value="Otro">Otro</option></select></label>
           <div data-si="hayError" style="display:contents">
             <div style="font-size:13px;font-weight:600;color:#C4183C"><span data-error></span></div>
           </div>
@@ -389,43 +433,82 @@ form{margin:0}
 <section id="realizados" style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
   <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3368B2">Ya realizados</div>
   <h2 style="font-size:clamp(28px,3.2vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.025em;margin:14px 0 0;color:#18163D;text-wrap:balance;max-width:720px">Workshops, webinars, charlas y cursos que ya dimos</h2>
-  <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:14px 0 0;max-width:640px">Cada uno lo hacemos en vivo para que puedas preguntar y practicar. ¿Te perdiste alguno? Anotate en las próximas fechas.</p>
+  <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:14px 0 0;max-width:640px">Todos son en vivo, para que puedas hacer tus preguntas en el momento. ¿Te perdiste alguno? Anotate en las próximas fechas.</p>
 <!-- EVENTOS:PASADOS:INICIO (lo genera scripts/eventos.py desde data/eventos.json: no editar a mano) -->
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:40px">
-    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;padding:24px">
-      <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4A4770;background:#ECECF1;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">videocam</i>Webinar</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
-      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:16px">Jueves 10 de diciembre de 2026</div>
-      <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Marketing con IA para casas de repuestos</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo usar la inteligencia artificial para tener las redes del negocio activas: ideas de publicaciones, textos de promos y un calendario de contenido semanal.</div>
-      <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal</div>
+    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;overflow:hidden">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#18163D 0%,#3368B2 100%);color:#fff;filter:grayscale(.35);">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">videocam</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#F3B975">Webinar · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Marketing con IA</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Jueves 10 de diciembre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
+      </div>
+      <div style="padding:20px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">Jueves 10 de diciembre de 2026</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Marketing con IA para casas de repuestos</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo usar la inteligencia artificial para tener las redes del negocio activas, con ideas de publicaciones, textos de promos y un calendario de contenido semanal.</div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal</div>
+      </div>
     </div>
-    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;padding:24px">
-      <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4A4770;background:#ECECF1;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">videocam</i>Webinar</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
-      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:16px">Jueves 22 de octubre de 2026</div>
-      <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Ordená tu stock de repuestos</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo hacer un control de stock: por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.</div>
-      <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Santiago Iaquinta</div>
+    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;overflow:hidden">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#18163D 0%,#3368B2 100%);color:#fff;filter:grayscale(.35);">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">videocam</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#F3B975">Webinar · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Ordená tu stock</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">Jueves 22 de octubre · 13:00 hs</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
+      </div>
+      <div style="padding:20px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">Jueves 22 de octubre de 2026</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Ordená tu stock de repuestos</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo hacer un control de stock: Por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.</div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Santiago Iaquinta</div>
+      </div>
     </div>
-    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;padding:24px">
-      <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4A4770;background:#ECECF1;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">school</i>Curso</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span></div>
-      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:16px">10, 12 y 14 de agosto de 2026</div>
-      <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Curso de Claude nivel básico para casas de repuestos</div>
-      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Tres clases en vivo para dar los primeros pasos con Claude y aplicarlo en los procesos de una casa de repuestos.</div>
-      
+    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;overflow:hidden">
+      <div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,#0E6B45 0%,#17C671 100%);color:#fff;filter:grayscale(.35);">
+        <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
+        <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
+        <i class="material-icons" style="position:absolute;right:22px;top:20px;font-size:52px;color:rgba(255,255,255,.9)">school</i>
+        <div style="position:absolute;left:24px;right:24px;bottom:20px">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E1F7EC">Curso · Gratis</div>
+          <div style="font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-top:6px;text-wrap:balance">Claude nivel básico</div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px;opacity:.9">10, 12 y 14 de agosto</div>
+        </div>
+        <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
+      </div>
+      <div style="padding:20px 24px 24px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">10, 12 y 14 de agosto de 2026</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Curso de Claude nivel básico para casas de repuestos</div>
+        <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Tres clases en vivo para dar los primeros pasos con Claude y aplicarlo en los procesos de una casa de repuestos.</div>
+        <div style="font-size:13px;color:#6B6A89;margin-top:10px">Con Joana Villarreal y Priscilla Cejas</div>
+      </div>
     </div>
   </div>
 <!-- EVENTOS:PASADOS:FIN -->
 </section>
 
-<!-- COMUNIDAD -->
+<!-- INSTAGRAM -->
 <section style="max-width:1200px;margin:0 auto;padding:96px 40px 0">
   <div data-cardpad="" style="background:#18163D;color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px;align-items:center">
     <div>
       <h2 style="font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:pretty">Enterate primero de las próximas fechas.</h2>
-      <p style="font-size:15px;line-height:1.6;color:#BFBDDC;margin:14px 0 0;text-wrap:pretty">En el grupo de WhatsApp de la comunidad Boxer avisamos cada webinar y workshop nuevo antes que en ningún lado. Más de 600 repuesteras, talleres y lubricentros ya están adentro.</p>
+      <p style="font-size:15px;line-height:1.6;color:#BFBDDC;margin:14px 0 0;text-wrap:pretty">Seguinos en Instagram: Ahí anunciamos cada webinar y workshop nuevo, y compartimos tips de gestión e IA para el rubro.</p>
     </div>
     <div style="justify-self:end" data-ctr-m="">
-      <a href="https://chat.whatsapp.com/JvZ0bDoFU16L9edRbBVFwM" target="_blank" rel="noopener" data-magnet="" style="display:inline-flex;align-items:center;gap:10px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px;transition:transform .25s ease-out,background .18s" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo</a>
+      <a href="https://www.instagram.com/boxergestion/" target="_blank" rel="noopener" data-magnet="" style="display:inline-flex;align-items:center;gap:10px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px;transition:transform .25s ease-out,background .18s" class="bxh3"><i class="material-icons" style="font-size:20px">photo_camera</i>Seguir a Boxer en Instagram</a>
     </div>
   </div>
 </section>

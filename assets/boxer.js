@@ -404,7 +404,7 @@
         var datos = {};
         UTMS.concat(CLICK_IDS, ['token', 'formulario', 'pagina', 'referrer', 'aterrizaje',
                                 'evento_id', 'evento_titulo', 'evento_fecha', 'evento_tipo',
-                                'nombre', 'tel', 'email', 'negocio', 'tipo', 'ciudad'])
+                                'nombre', 'tel', 'email', 'negocio', 'tipo'])
           .forEach(function (k) {
             var campo = form.elements[k];
             if (campo) datos[k] = (campo.value || '').trim();
@@ -414,7 +414,7 @@
         datos.tipo_negocio = datos.tipo;
 
         if (!datos.evento_id) { fallar('Elegí a qué fecha te querés anotar.'); return; }
-        var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo', 'ciudad']
+        var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo']
           .some(function (k) { return !datos[k]; });
         if (falta) { fallar('Completá todos los campos para anotarte.'); return; }
         if (datos.tel.replace(/\D/g, '').length < 8) {

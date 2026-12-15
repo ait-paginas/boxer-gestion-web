@@ -1,5 +1,5 @@
 {
-  "_como_se_usa": "Webinars, workshops, charlas y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html, la pagina propia de cada evento y el sitemap). id = codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM; workshops WS-DDMM). pagina = nombre del archivo de su pagina propia, sin .html (la URL queda boxergestion.com/<pagina>): es la que se pauta. inicio = fecha y hora de Argentina con -03:00. Cuando el evento termina pasa solo a 'Ya realizados'. completo = true lo saca del formulario y muestra 'Cupo completo'. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true.",
+  "_como_se_usa": "Webinars, workshops, charlas y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html, la pagina propia de cada evento y el sitemap). id = codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM; workshops WS-DDMM). pagina = nombre del archivo de su pagina propia, sin .html (la URL queda boxergestion.com/<pagina>): es la que se pauta. inicio = fecha y hora de Argentina con -03:00. Cuando el evento termina pasa solo a 'Ya realizados'. portada_texto = el texto grande de la portada de la tarjeta (si hay 'imagen', se usa la imagen). bonus = recuadro naranja en la pagina. Oradores: rol y foto opcional (archivo en uploads/). completo = true lo saca del formulario y muestra 'Cupo completo'. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true.",
   "eventos": [
     {
       "id": "WEB-1712",
@@ -7,7 +7,7 @@
       "pagina": "webinar-ia-avanzada-claude",
       "tipo": "webinar",
       "titulo": "Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude",
-      "bajada": "Para quienes ya usan Claude y quieren sacarle más provecho: ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.",
+      "bajada": "Para quienes ya usan Claude y quieren sacarle más provecho: Ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.",
       "inicio": "2026-12-17T13:00:00-03:00",
       "duracion_min": 60,
       "modalidad": "Online y en vivo por Google Meet",
@@ -15,11 +15,20 @@
       "para_quien": "Quienes ya usan Claude en su negocio (por ejemplo, si hiciste el curso básico o alguno de nuestros webinars de IA). Nivel intermedio.",
       "temario": [
         "Qué es GitHub y cómo usarlo para guardar y ordenar tus instrucciones, plantillas y archivos de trabajo con Claude.",
-        "Rutinas: tareas que Claude hace solo y en el horario que le digas (reportes, recordatorios, seguimientos).",
-        "Buenas prácticas: cómo darle contexto, cuidar los datos de tu negocio y revisar lo que produce.",
-        "Casos reales del rubro y espacio para preguntas."
+        "Rutinas: Tareas que Claude hace solo y en el horario que le digas (reportes, recordatorios, seguimientos).",
+        "Buenas prácticas: Cómo darle contexto, cuidar los datos de tu negocio y revisar lo que produce."
       ],
-      "oradores": []
+      "oradores": [
+        {
+          "nombre": "Diego Abanto",
+          "rol": "CEO de Boxer Gestión"
+        },
+        {
+          "nombre": "Nahuel Salomón",
+          "rol": "Developer de Boxer Gestión"
+        }
+      ],
+      "portada_texto": "IA avanzada con Claude"
     },
     {
       "id": "WS-2212",
@@ -27,25 +36,36 @@
       "pagina": "workshop-ia-22-diciembre",
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
-      "bajada": "Un workshop práctico en grupo chico para entender cómo funciona la inteligencia artificial y empezar a aplicarla en tu negocio, con ejemplos reales de casas de repuestos.",
+      "bajada": "Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.",
       "inicio": "2026-12-22T13:00:00-03:00",
       "duracion_min": 90,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
       "cupo_texto": "Grupos de hasta 10 personas",
-      "destacados": ["Grupos de hasta 10 personas", "1 hora y media de práctica", "Una semana de consultas después"],
+      "destacados": [
+        "Grupos de hasta 10 personas",
+        "1 hora y media en vivo",
+        "Una semana de consultas después"
+      ],
       "para_quien": "Dueños y encargados de casas de repuestos, talleres y lubricentros que quieren empezar a usar inteligencia artificial en el día a día. No hace falta experiencia previa.",
       "temario": [
         "Qué es la inteligencia artificial y cómo funciona Claude, explicado simple y sin tecnicismos.",
+        "Cada función de Claude, una por una, y para qué te sirve en el día a día del negocio.",
         "Por qué tener centralizados los datos del negocio (stock, ventas, clientes) cambia todo lo que la IA puede hacer por vos.",
-        "Casos del día a día: mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo.",
-        "Práctica guiada: lo probás en el momento con un caso de tu negocio.",
-        "Bonus: durante una semana nos podés escribir con cualquier duda que te haya quedado."
+        "Casos del día a día: Mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo."
       ],
       "oradores": [
-        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" },
-        { "nombre": "Yamila Sampedro", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        },
+        {
+          "nombre": "Yamila Sampedro",
+          "rol": "SDR y asesora comercial"
+        }
+      ],
+      "portada_texto": "Workshop de IA",
+      "bonus": "Durante una semana después del workshop nos podés escribir con cualquier duda que te haya quedado."
     },
     {
       "id": "WEB-2812",
@@ -53,7 +73,7 @@
       "pagina": "webinar-cuenta-corriente-ia",
       "tipo": "webinar",
       "titulo": "¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA",
-      "bajada": "Ordená la cuenta corriente de tus clientes con IA: sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.",
+      "bajada": "Ordená la cuenta corriente de tus clientes con IA: Sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.",
       "inicio": "2026-12-28T13:00:00-03:00",
       "duracion_min": 60,
       "modalidad": "Online y en vivo por Google Meet",
@@ -67,9 +87,16 @@
         "Ejemplos con datos de una repuestera y espacio para preguntas."
       ],
       "oradores": [
-        { "nombre": "Luciana Canteli", "rol": "Asesora comercial de Boxer" },
-        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Luciana Canteli",
+          "rol": "Asesora comercial B2B"
+        },
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        }
+      ],
+      "portada_texto": "Cuenta corriente con IA"
     },
     {
       "id": "WS-2912",
@@ -77,69 +104,95 @@
       "pagina": "workshop-ia-29-diciembre",
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
-      "bajada": "Un workshop práctico en grupo chico para entender cómo funciona la inteligencia artificial y empezar a aplicarla en tu negocio, con ejemplos reales de casas de repuestos.",
+      "bajada": "Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.",
       "inicio": "2026-12-29T13:00:00-03:00",
       "duracion_min": 90,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
       "cupo_texto": "Grupos de hasta 10 personas",
-      "destacados": ["Grupos de hasta 10 personas", "1 hora y media de práctica", "Una semana de consultas después"],
+      "destacados": [
+        "Grupos de hasta 10 personas",
+        "1 hora y media en vivo",
+        "Una semana de consultas después"
+      ],
       "para_quien": "Dueños y encargados de casas de repuestos, talleres y lubricentros que quieren empezar a usar inteligencia artificial en el día a día. No hace falta experiencia previa.",
       "temario": [
         "Qué es la inteligencia artificial y cómo funciona Claude, explicado simple y sin tecnicismos.",
+        "Cada función de Claude, una por una, y para qué te sirve en el día a día del negocio.",
         "Por qué tener centralizados los datos del negocio (stock, ventas, clientes) cambia todo lo que la IA puede hacer por vos.",
-        "Casos del día a día: mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo.",
-        "Práctica guiada: lo probás en el momento con un caso de tu negocio.",
-        "Bonus: durante una semana nos podés escribir con cualquier duda que te haya quedado."
+        "Casos del día a día: Mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo."
       ],
       "oradores": [
-        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" },
-        { "nombre": "Yamila Sampedro", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        },
+        {
+          "nombre": "Yamila Sampedro",
+          "rol": "SDR y asesora comercial"
+        }
+      ],
+      "portada_texto": "Workshop de IA",
+      "bonus": "Durante una semana después del workshop nos podés escribir con cualquier duda que te haya quedado."
     },
     {
       "id": "WS-1512",
       "borrador": true,
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
-      "bajada": "El primer grupo del workshop práctico para entender cómo funciona la inteligencia artificial y aplicarla en el negocio.",
+      "bajada": "El primer grupo del workshop en donde aprendimos cada función de Claude y el uso que se le puede dar en una casa de repuestos.",
       "inicio": "2026-12-15T13:00:00-03:00",
       "duracion_min": 90,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
       "completo": true,
       "oradores": [
-        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" },
-        { "nombre": "Yamila Sampedro", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        },
+        {
+          "nombre": "Yamila Sampedro",
+          "rol": "SDR y asesora comercial"
+        }
+      ],
+      "portada_texto": "Workshop de IA"
     },
     {
       "id": "WEB-1012",
       "borrador": true,
       "tipo": "webinar",
       "titulo": "Marketing con IA para casas de repuestos",
-      "bajada": "Cómo usar la inteligencia artificial para tener las redes del negocio activas: ideas de publicaciones, textos de promos y un calendario de contenido semanal.",
+      "bajada": "Cómo usar la inteligencia artificial para tener las redes del negocio activas, con ideas de publicaciones, textos de promos y un calendario de contenido semanal.",
       "inicio": "2026-12-10T13:00:00-03:00",
       "duracion_min": 60,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
       "oradores": [
-        { "nombre": "Joana Villarreal", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        }
+      ],
+      "portada_texto": "Marketing con IA"
     },
     {
       "id": "WEB-2210",
       "borrador": true,
       "tipo": "webinar",
       "titulo": "Ordená tu stock de repuestos",
-      "bajada": "Cómo hacer un control de stock: por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.",
+      "bajada": "Cómo hacer un control de stock: Por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.",
       "inicio": "2026-10-22T13:00:00-03:00",
       "duracion_min": 60,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
       "oradores": [
-        { "nombre": "Santiago Iaquinta", "rol": "Equipo Boxer" }
-      ]
+        {
+          "nombre": "Santiago Iaquinta",
+          "rol": "Asesor comercial B2B"
+        }
+      ],
+      "portada_texto": "Ordená tu stock"
     },
     {
       "id": "CURSO-CLAUDE-BASICO",
@@ -152,7 +205,17 @@
       "duracion_min": 60,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
-      "oradores": []
+      "oradores": [
+        {
+          "nombre": "Joana Villarreal",
+          "rol": "Growth Operator"
+        },
+        {
+          "nombre": "Priscilla Cejas",
+          "rol": ""
+        }
+      ],
+      "portada_texto": "Claude nivel básico"
     }
   ]
 }
