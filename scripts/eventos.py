@@ -332,8 +332,8 @@ def tarjeta_pasada(ev):
     return f'''    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;overflow:hidden">
       {portada(ev, pasado=True)}
       <div style="padding:20px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px">{chip("Realizado", "#0B3D22", "#E1F7EC", "check")}{borrador}</div>
-        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">{e(fecha_larga(ev))} de {local(ev["_inicio"]).year}</div>
+        {f'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">{borrador}</div>' if borrador else ""}
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89">{e(fecha_larga(ev))} de {local(ev["_inicio"]).year}</div>
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
         {linea_or}
