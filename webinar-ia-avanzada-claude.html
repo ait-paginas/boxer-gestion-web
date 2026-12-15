@@ -178,6 +178,8 @@ form{margin:0}
 .bxfila:hover{background:#F9F9F9}
 [data-bxform] button[disabled],[data-bxevento] button[disabled]{opacity:.65;cursor:progress}
 [hidden]{display:none !important}
+[data-grabacion-dialog]::backdrop{background:rgba(24,22,61,.6)}
+[data-grabacion-dialog] [data-formcard]{max-width:none !important;box-shadow:none !important}
 @media (max-width: 900px){ [data-agenda]{grid-template-columns:1fr !important} [data-solo-celu]:not([hidden]){display:flex !important} [data-hero-checks]{justify-content:center} [data-hero-oscar]{display:none !important} }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -288,11 +290,57 @@ form{margin:0}
     </form>
     </div>
     <div data-evento-pasado="" hidden style="display:contents">
-    <div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
-      <i class="material-icons" style="font-size:40px;color:#17C671">task_alt</i>
-      <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Este webinar ya se realizó</div>
-      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Gracias a todos los que participaron. Mirá las próximas fechas o seguinos en Instagram para enterarte del próximo.</p>
-      <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver próximas fechas</a>
+    <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:440px;justify-self:end;align-self:start">
+      <div style="background:#E1F7EC;border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start">
+        <i class="material-icons" style="font-size:24px;color:#0E6B45">task_alt</i>
+        <div><div style="font-size:16px;font-weight:800;color:#0B3D22">Este webinar ya se realizó</div><div style="font-size:14px;line-height:1.5;color:#0B3D22;margin-top:4px">¿Te lo perdiste? Dejanos tus datos y te compartimos la grabación. También podés <a href="webinars.html" style="color:#0E6B45;font-weight:700;text-decoration:underline">ver las próximas fechas</a>.</div></div>
+      </div>
+      <form id="grabacion" data-formcard="" data-bxevento="" data-medicion="grabacion" data-webhook="https://diegooabanto.app.n8n.cloud/webhook/pedido-grabacion" data-token="boxer-grabaciones-2026" data-formulario="grabacion-web-1712" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:left;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+      <div data-si="enviado" style="display:contents">
+        <div style="text-align:center;padding:24px 8px;animation:bxFadeUp .4s ease-out both">
+          <div style="width:64px;height:64px;border-radius:50%;background:#E1F7EC;display:grid;place-items:center;margin:0 auto"><i class="material-icons" style="font-size:34px;color:#17C671">check</i></div>
+          <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:18px;letter-spacing:-.01em">¡Listo, recibimos tu pedido!</div>
+          <p style="font-size:15px;color:#4A4770;line-height:1.55;margin:10px 0 0">Te mandamos la grabación por WhatsApp en breve.</p>
+          <button type="button" data-accion="reset" style="margin-top:20px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#3368B2;cursor:pointer">Pedir otra grabación</button>
+        </div>
+      </div>
+      <div data-si="noEnviado" style="display:contents">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">Solicitá la grabación</div>
+          <div data-grabacion-evento="" style="font-size:14px;font-weight:600;color:#B96B10;margin-top:-6px">Webinar «Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude»</div>
+          <div style="font-size:12px;color:#6B6A89;margin-top:-6px">Los campos con <span style="color:#C4183C">*</span> son obligatorios.</div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Nombre y apellido <span style="color:#C4183C">*</span></span><input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>WhatsApp <span style="color:#C4183C">*</span></span><input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9;font-variant-numeric:tabular-nums" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Email <span style="color:#C4183C">*</span></span><input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Nombre del negocio <span style="color:#C4183C">*</span></span><input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>Tipo de negocio <span style="color:#C4183C">*</span></span><select name="tipo" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí una opción</option><option value="Casa de repuestos">Repuestera</option><option value="Taller Mecánico">Taller</option><option value="Lubricentro">Lubricentro</option><option value="Otro">Otro</option></select></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770"><span>¿Ya usás Boxer? <span style="color:#C4183C">*</span></span><select name="cliente" style="border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9" required><option value="">Elegí una opción</option><option value="Si">Sí, ya soy cliente</option><option value="No">No, todavía no</option></select></label>
+          <div data-si="hayError" style="display:contents">
+            <div style="font-size:13px;font-weight:600;color:#C4183C"><span data-error></span></div>
+          </div>
+          <button type="submit" style="margin-top:4px;border:0;cursor:pointer;background:#17C671;color:#0B3D22;font:inherit;font-size:15px;font-weight:700;padding:15px;border-radius:999px;transition:background .18s" class="bxh8">Quiero la grabación</button>
+          <div style="font-size:12px;color:#6B6A89;line-height:1.5">Es gratis. Usamos tus datos solo para mandarte la grabación y novedades de Boxer.</div>
+        </div>
+      </div>
+<input type="hidden" name="evento_id" value="WEB-1712">
+<input type="hidden" name="evento_titulo" value="Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude">
+<input type="hidden" name="evento_fecha" value="2026-12-17T13:00:00-03:00">
+<input type="hidden" name="evento_tipo" value="webinar">
+<input type="hidden" name="utm_source" value="">
+<input type="hidden" name="utm_medium" value="">
+<input type="hidden" name="utm_campaign" value="">
+<input type="hidden" name="utm_term" value="">
+<input type="hidden" name="utm_content" value="">
+<input type="hidden" name="gclid" value="">
+<input type="hidden" name="gbraid" value="">
+<input type="hidden" name="wbraid" value="">
+<input type="hidden" name="fbclid" value="">
+<input type="hidden" name="token" value="">
+<input type="hidden" name="formulario" value="">
+<input type="hidden" name="pagina" value="">
+<input type="hidden" name="referrer" value="">
+<input type="hidden" name="aterrizaje" value="">
+    </form>
     </div>
     </div>
   </div>

@@ -37,13 +37,15 @@ WEBHOOKS = {
     "https://diegooabanto.app.n8n.cloud/webhook/landing-alta-intencion",
     "https://diegooabanto.app.n8n.cloud/webhook/boxer-cerac",
     "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos",
+    "https://diegooabanto.app.n8n.cloud/webhook/pedido-grabacion",
 }
 TOKENS = {"boxer-home-2026", "boxer-clases-ia-2026", "boxer-landing-casas-de-repuestos-2026",
-          "boxer-eventos-2026"}
+          "boxer-eventos-2026", "boxer-grabaciones-2026"}
 # Webhooks que la web ya usa pero que todavia no se confirmo que existan en n8n.
 # Avisan en cada chequeo. Sacarlos de aca cuando el flujo este activo y probado.
 WEBHOOKS_PENDIENTES = {
     "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos",
+    "https://diegooabanto.app.n8n.cloud/webhook/pedido-grabacion",
 }
 GOOGLE_ADS_ID = "AW-432396317"
 META_PIXEL_ID = "1084727415780829"

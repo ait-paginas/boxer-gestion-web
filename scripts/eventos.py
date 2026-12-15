@@ -42,13 +42,16 @@ SITIO = "https://boxergestion.com"
 ART = dt.timezone(dt.timedelta(hours=-3))
 MARCA_GENERADO = "<!-- GENERADO por scripts/eventos.py desde data/eventos.json: no editar a mano -->"
 INSTAGRAM = "https://www.instagram.com/boxergestion/"
-# WhatsApp comercial (el mismo de la landing de Ads): "Solicitar grabacion" de los ya realizados.
+# WhatsApp comercial (el de la landing de Ads): si el JS no carga, "Solicitar grabacion" abre el chat.
 WHATSAPP = "5491180590819"
 
 # Tienen que coincidir con lo que espera el flujo de n8n `inscripcion-eventos`.
 WEBHOOK = "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos"
 TOKEN = "boxer-eventos-2026"
 FORM_GENERAL = "eventos-general"
+# Pedidos de grabacion de los eventos ya realizados: flujo de n8n aparte (pedido-grabacion).
+WEBHOOK_GRABACION = "https://diegooabanto.app.n8n.cloud/webhook/pedido-grabacion"
+TOKEN_GRABACION = "boxer-grabaciones-2026"
 # Mismos value que los formularios de demo (home, modulos, planes, asesoria).
 TIPOS_NEGOCIO = [("Casa de repuestos", "Repuestera"), ("Taller Mecánico", "Taller"),
                  ("Lubricentro", "Lubricentro"), ("Otro", "Otro")]
@@ -302,6 +305,63 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones="", etiqu
     </form>'''
 
 
+def formulario_grabacion(formulario_id, evento=None):
+    """Pedido de grabacion. Con `evento` va fijo a ese evento (pagina del evento
+    ya realizado); si no, es el del dialogo del listado y boxer.js completa el
+    evento al abrirlo desde la tarjeta."""
+    tipos = '<option value="">Elegí una opción</option>' + "".join(
+        f'<option value="{e(v)}">{e(t)}</option>' for v, t in TIPOS_NEGOCIO)
+    ast = '<span style="color:#C4183C">*</span>'
+    if evento:
+        fijos = (f'<input type="hidden" name="evento_id" value="{e(evento["id"])}">\n'
+                 f'<input type="hidden" name="evento_titulo" value="{e(evento["titulo"])}">\n'
+                 f'<input type="hidden" name="evento_fecha" value="{evento["_sesiones"][0]["_inicio"].isoformat()}">\n'
+                 f'<input type="hidden" name="evento_tipo" value="{e(evento["tipo"])}">')
+        que = f'{tipo_txt(evento)} «{evento["titulo"]}»'
+    else:
+        fijos = "\n".join(f'<input type="hidden" name="{n}" value="">' for n in ("evento_id", "evento_titulo", "evento_fecha", "evento_tipo"))
+        que = ""
+    return f'''<form id="grabacion" data-formcard="" data-bxevento="" data-medicion="grabacion" data-webhook="{WEBHOOK_GRABACION}" data-token="{TOKEN_GRABACION}" data-formulario="{e(formulario_id)}" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:left;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+      <div data-si="enviado" style="display:contents">
+        <div style="text-align:center;padding:24px 8px;animation:bxFadeUp .4s ease-out both">
+          <div style="width:64px;height:64px;border-radius:50%;background:#E1F7EC;display:grid;place-items:center;margin:0 auto"><i class="material-icons" style="font-size:34px;color:#17C671">check</i></div>
+          <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:18px;letter-spacing:-.01em">¡Listo, recibimos tu pedido!</div>
+          <p style="font-size:15px;color:#4A4770;line-height:1.55;margin:10px 0 0">Te mandamos la grabación por WhatsApp en breve.</p>
+          <button type="button" data-accion="reset" style="margin-top:20px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#3368B2;cursor:pointer">Pedir otra grabación</button>
+        </div>
+      </div>
+      <div data-si="noEnviado" style="display:contents">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">Solicitá la grabación</div>
+          <div data-grabacion-evento="" style="font-size:14px;font-weight:600;color:#B96B10;margin-top:-6px">{e(que)}</div>
+          <div style="font-size:12px;color:#6B6A89;margin-top:-6px">Los campos con {ast} son obligatorios.</div>
+          {campo(f"Nombre y apellido {ast}", f'<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="{ESTILO_INPUT}" required>')}
+          {campo(f"WhatsApp {ast}", f'<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="{ESTILO_INPUT};font-variant-numeric:tabular-nums" required>')}
+          {campo(f"Email {ast}", f'<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="{ESTILO_INPUT}" required>')}
+          {campo(f"Nombre del negocio {ast}", f'<input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="{ESTILO_INPUT}" required>')}
+          {campo(f"Tipo de negocio {ast}", f'<select name="tipo" style="{ESTILO_INPUT}" required>{tipos}</select>')}
+          {campo(f"¿Ya usás Boxer? {ast}", f'<select name="cliente" style="{ESTILO_INPUT}" required><option value="">Elegí una opción</option><option value="Si">Sí, ya soy cliente</option><option value="No">No, todavía no</option></select>')}
+          <div data-si="hayError" style="display:contents">
+            <div style="font-size:13px;font-weight:600;color:#C4183C"><span data-error></span></div>
+          </div>
+          <button type="submit" style="margin-top:4px;border:0;cursor:pointer;background:#17C671;color:#0B3D22;font:inherit;font-size:15px;font-weight:700;padding:15px;border-radius:999px;transition:background .18s" class="bxh8">Quiero la grabación</button>
+          <div style="font-size:12px;color:#6B6A89;line-height:1.5">Es gratis. Usamos tus datos solo para mandarte la grabación y novedades de Boxer.</div>
+        </div>
+      </div>
+{fijos}
+{ocultos()}
+    </form>'''
+
+
+def dialogo_grabacion():
+    return f'''  <dialog data-grabacion-dialog="" aria-label="Solicitar grabación" style="border:0;padding:0;background:transparent;width:calc(100% - 32px);max-width:460px;max-height:calc(100% - 32px);overflow:auto">
+    <div style="position:relative">
+      <button type="button" data-cerrar-dialogo="" aria-label="Cerrar" style="position:absolute;right:12px;top:12px;z-index:1;width:36px;height:36px;border:0;border-radius:50%;background:#F4F4F7;color:#18163D;cursor:pointer;display:grid;place-items:center"><i class="material-icons" style="font-size:20px">close</i></button>
+      {formulario_grabacion("grabacion-general")}
+    </div>
+  </dialog>'''
+
+
 def tarjeta_proxima(ev):
     """Tarjeta de la agenda: lleva a la pagina del evento."""
     href = f'{ev["pagina"]}.html' if ev.get("pagina") else "#inscripcion"
@@ -337,23 +397,21 @@ def tarjeta_pasada(ev):
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
         {linea_or}
-        {boton_whatsapp(ev)}
+        {boton_grabacion(ev)}
       </div>
     </div>'''
 
 
-def boton_whatsapp(ev):
-    """Pedir la grabacion por WhatsApp (asi queda el contacto). Los workshops no
-    se graban: el boton invita a sumarse al proximo."""
+def boton_grabacion(ev):
+    """Abre el formulario de pedido de grabacion (dialogo del listado). Sin JS,
+    el link abre WhatsApp con el mensaje armado."""
     from urllib.parse import quote
-    graba = ev.get("grabacion", ev["tipo"] != "workshop")
-    if graba:
-        texto, msj, accion = "Solicitar grabación", f'Hola! Quiero la grabación del {tipo_txt(ev).lower()} "{ev["titulo"]}" ({fecha_larga(ev).lower()}).', "grabacion"
-    else:
-        texto, msj, accion = "Quiero sumarme al próximo", f'Hola! Me interesa sumarme al próximo {tipo_txt(ev).lower()}: "{ev["titulo"]}".', "proximo"
-    return (f'<a href="https://wa.me/{WHATSAPP}?text={quote(msj)}" target="_blank" rel="noopener" data-wa-evento="{e(ev["id"])}" data-wa-accion="{accion}" '
+    msj = f'Hola! Quiero la grabación del {tipo_txt(ev).lower()} "{ev["titulo"]}" ({fecha_larga(ev).lower()}).'
+    return (f'<a href="https://wa.me/{WHATSAPP}?text={quote(msj)}" target="_blank" rel="noopener" data-abrir-grabacion="" '
+            f'data-id="{e(ev["id"])}" data-titulo="{e(ev["titulo"])}" data-fecha="{ev["_sesiones"][0]["_inicio"].isoformat()}" '
+            f'data-tipo="{e(ev["tipo"])}" data-tipo-txt="{e(tipo_txt(ev))}" '
             f'class="bxh8" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#17C671;color:#0B3D22;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px">'
-            f'<i class="material-icons" style="font-size:18px">{"play_circle" if graba else "chat"}</i>{texto}</a>')
+            f'<i class="material-icons" style="font-size:18px">play_circle</i>Solicitar grabación</a>')
 
 
 def opcion(ev, x, con_titulo=True):
@@ -459,7 +517,7 @@ def partes_hub(prox, pasados):
     pas = ""
     if pasados:
         pas = ('  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:40px">\n'
-               + "\n".join(tarjeta_pasada(ev) for ev in pasados) + "\n  </div>")
+               + "\n".join(tarjeta_pasada(ev) for ev in pasados) + "\n  </div>\n" + dialogo_grabacion())
     return {"JSONLD": ld_hub(prox), "AGENDA": agenda, "VACIO": vacio(prox), "GENERAL": general, "PASADOS": pas}
 
 
@@ -537,11 +595,12 @@ def pagina_evento(ev, prox, ahora, c):
             etiqueta_select="¿En qué fecha querés participar?")
     else:
         bloque_abierto = formulario(f"evento-{ev['id'].lower()}", "Reservá tu lugar gratis", exito, evento=ev)
-    bloque_pasado = f'''<div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
-      <i class="material-icons" style="font-size:40px;color:#17C671">task_alt</i>
-      <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Este {tipo.lower()} ya se realizó</div>
-      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Gracias a todos los que participaron. Mirá las próximas fechas o seguinos en Instagram para enterarte del próximo.</p>
-      <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver próximas fechas</a>
+    bloque_pasado = f'''<div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:440px;justify-self:end;align-self:start">
+      <div style="background:#E1F7EC;border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start">
+        <i class="material-icons" style="font-size:24px;color:#0E6B45">task_alt</i>
+        <div><div style="font-size:16px;font-weight:800;color:#0B3D22">Este {tipo.lower()} ya se realizó</div><div style="font-size:14px;line-height:1.5;color:#0B3D22;margin-top:4px">¿Te lo perdiste? Dejanos tus datos y te compartimos la grabación. También podés <a href="webinars.html" style="color:#0E6B45;font-weight:700;text-decoration:underline">ver las próximas fechas</a>.</div></div>
+      </div>
+      {formulario_grabacion(f"grabacion-{ev['id'].lower()}", evento=ev)}
     </div>'''
     bonus = ""
     if ev.get("bonus"):

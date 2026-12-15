@@ -63,6 +63,7 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    - curso de IA (comunidad): `boxer-clases-ia-2026`
    - landing de Ads: `boxer-landing-casas-de-repuestos-2026`
    - webinars y cursos: `boxer-eventos-2026`
+   - pedidos de grabación (webinars y cursos ya dados): `boxer-grabaciones-2026`
 
    Son públicos (cualquiera los ve en el código de la página), no son secretos,
    pero n8n descarta lo que no llegue con el valor exacto.
@@ -71,7 +72,7 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    nombre. `tipo`/`tipo_negocio` y `tel`/`telefono` van duplicados a propósito.
 3. **Las URLs de los webhooks** de n8n (`.../webhook/home-boxer`,
    `clases-ia-boxer`, `landing-alta-intencion`, `boxer-cerac`,
-   `inscripcion-eventos`).
+   `inscripcion-eventos`, `pedido-grabacion`).
 4. **Los `value` del select de tipo de negocio.** Lo que se ve se puede cambiar;
    el `value` no: n8n lo busca por texto exacto para asignar el rubro en Bitrix,
    y si no coincide lo manda a "A definir" sin avisar (ya pasó: 21/09 al 01/10).
@@ -201,11 +202,14 @@ y muestra "Cupo completo".
   `"sesiones": [{"id": "WS-2212", "inicio": "..."}, ...]`. La página y su
   formulario dejan elegir la fecha, y a n8n llega el `id` de la fecha elegida.
   Cada fecha desaparece del selector cuando termina.
-- **Ya realizados:** cada tarjeta tiene un botón de WhatsApp (número comercial
-  de la landing de Ads) que abre el chat con un mensaje armado: "Solicitar
-  grabación" o, si `"grabacion": false` (los workshops, que no se graban),
-  "Quiero sumarme al próximo". El clic se mide en GA4 (`whatsapp_evento`) y
-  como `Contact` en Meta.
+- **Ya realizados:** cada tarjeta tiene "Solicitar grabación", que abre un
+  formulario (nombre, WhatsApp, email, negocio, tipo y "¿Ya usás Boxer?") y lo
+  manda al webhook `pedido-grabacion` (token `boxer-grabaciones-2026`,
+  `formulario` = `grabacion-general`). La página de cada evento, cuando
+  termina, muestra el mismo formulario (`grabacion-<id>`). En n8n, al cliente
+  le llega la grabación por WhatsApp y el que no es cliente va a Yamila. Se mide
+  en GA4 (`pedido_grabacion`) y en Meta (`PedidoGrabacion`); no es conversión
+  de Google Ads. Sin JS, el botón abre WhatsApp con el mensaje armado.
 
 - `"borrador": true` muestra una etiqueta roja y **frena la publicación** en
   `chequear.py` hasta que Joana confirme los textos.

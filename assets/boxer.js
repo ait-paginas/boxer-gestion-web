@@ -363,10 +363,12 @@
     }
   }
 
-  /* Formularios de inscripcion (data-bxevento). Van a un webhook propio de n8n
-   * (inscripcion-eventos), separado de los de demo: no tocan data-bxform, no
-   * cuentan como Lead ni disparan la conversion de demo. Reusan la atribucion
-   * de arriba (utm_*, gclid, aterrizaje) con llenarAtribucion().
+  /* Formularios de inscripcion y de pedido de grabacion (data-bxevento). Van a
+   * webhooks propios de n8n (inscripcion-eventos / pedido-grabacion), separados
+   * de los de demo: no tocan data-bxform, no cuentan como Lead ni disparan la
+   * conversion de demo. data-medicion="grabacion" marca el pedido de grabacion,
+   * que se mide aparte. Reusan la atribucion de arriba (utm_*, gclid,
+   * aterrizaje) con llenarAtribucion().
    */
   function inscripciones() {
     $$('[data-bxevento]').forEach(function (form) {
@@ -404,7 +406,7 @@
         var datos = {};
         UTMS.concat(CLICK_IDS, ['token', 'formulario', 'pagina', 'referrer', 'aterrizaje',
                                 'evento_id', 'evento_titulo', 'evento_fecha', 'evento_tipo',
-                                'nombre', 'tel', 'email', 'negocio', 'tipo'])
+                                'nombre', 'tel', 'email', 'negocio', 'tipo', 'cliente'])
           .forEach(function (k) {
             var campo = form.elements[k];
             if (campo) datos[k] = (campo.value || '').trim();
@@ -412,9 +414,15 @@
         // Duplicados a proposito, igual que en los formularios de demo.
         datos.telefono = datos.tel;
         datos.tipo_negocio = datos.tipo;
+        if (form.elements.cliente) {
+          datos.es_cliente_boxer = datos.cliente;
+          delete datos.cliente;
+        }
+        var esGrabacion = form.dataset.medicion === 'grabacion';
 
         if (!datos.evento_id) { fallar('Elegí a qué fecha te querés anotar.'); return; }
         var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo']
+          .concat(form.elements.cliente ? ['es_cliente_boxer'] : [])
           .some(function (k) { return !datos[k]; });
         if (falta) { fallar('Completá todos los campos para anotarte.'); return; }
         if (datos.tel.replace(/\D/g, '').length < 8) {
@@ -436,6 +444,21 @@
           if (!res.ok) throw new Error('estado ' + res.status);
           mostrar(pedido, false);
           mostrar(exito, true);
+          if (esGrabacion) {
+            // Pedido de grabacion: no es inscripcion ni conversion de Ads.
+            if (window.dataLayer) {
+              window.dataLayer.push({ event: 'pedido_grabacion', formulario: datos.formulario,
+                                      evento_id: datos.evento_id,
+                                      es_cliente_boxer: datos.es_cliente_boxer });
+            }
+            if (window.fbq) {
+              window.fbq('trackCustom', 'PedidoGrabacion', {
+                evento_id: datos.evento_id, content_name: datos.evento_titulo,
+                es_cliente_boxer: datos.es_cliente_boxer
+              });
+            }
+            return;
+          }
           if (window.dataLayer) {
             window.dataLayer.push({
               event: 'inscripcion_evento', formulario: datos.formulario,
@@ -456,7 +479,9 @@
             });
           }
         }).catch(function () {
-          fallar('No pudimos enviar la inscripción. Probá de nuevo o escribinos por WhatsApp.');
+          fallar(esGrabacion
+            ? 'No pudimos enviar el pedido. Probá de nuevo o escribinos por WhatsApp.'
+            : 'No pudimos enviar la inscripción. Probá de nuevo o escribinos por WhatsApp.');
         }).then(function () {
           if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
         });
@@ -475,21 +500,32 @@
     });
   }
 
-  /* Botones de WhatsApp de los eventos ya realizados ("Solicitar grabacion" /
-   * "Quiero sumarme al proximo"): se miden en GA4 y como Contact en Meta. */
-  function whatsappEventos() {
-    $$('[data-wa-evento]').forEach(function (a) {
-      a.addEventListener('click', function () {
-        if (window.dataLayer) {
-          window.dataLayer.push({ event: 'whatsapp_evento', evento_id: a.dataset.waEvento,
-                                  accion: a.dataset.waAccion });
-        }
-        if (window.fbq) {
-          window.fbq('track', 'Contact', { content_name: a.dataset.waEvento,
-                                           content_category: a.dataset.waAccion });
-        }
+  /* "Solicitar grabacion" de los eventos ya realizados (listado): abre el
+   * dialogo con el formulario de pedido de grabacion para ese evento. Sin JS
+   * o sin soporte de <dialog>, el link abre WhatsApp con el mensaje armado. */
+  function pedidosGrabacion() {
+    var dialogo = $('[data-grabacion-dialog]');
+    if (!dialogo || typeof dialogo.showModal !== 'function') return;
+    var form = $('form', dialogo);
+    $$('[data-abrir-grabacion]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var reset = $('[data-accion="reset"]', form);
+        if (reset) reset.click();  // vuelve el formulario a cero (y la atribucion)
+        form.elements.evento_id.value = a.dataset.id || '';
+        form.elements.evento_titulo.value = a.dataset.titulo || '';
+        form.elements.evento_fecha.value = a.dataset.fecha || '';
+        form.elements.evento_tipo.value = a.dataset.tipo || '';
+        var que = $('[data-grabacion-evento]', form);
+        if (que) que.textContent = (a.dataset.tipoTxt || '') + ' «' + (a.dataset.titulo || '') + '»';
+        dialogo.showModal();
       });
     });
+    $$('[data-cerrar-dialogo]', dialogo).forEach(function (b) {
+      b.addEventListener('click', function () { dialogo.close(); });
+    });
+    // Clic en el fondo oscuro: cierra.
+    dialogo.addEventListener('click', function (e) { if (e.target === dialogo) dialogo.close(); });
   }
 
   /* ---------- demo de Boxer + Claude ---------- */
@@ -626,7 +662,7 @@
     formularios();
     eventosVigentes();
     inscripciones();
-    whatsappEventos();
+    pedidosGrabacion();
     chat();
   }
 
