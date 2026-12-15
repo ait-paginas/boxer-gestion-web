@@ -475,6 +475,23 @@
     });
   }
 
+  /* Botones de WhatsApp de los eventos ya realizados ("Solicitar grabacion" /
+   * "Quiero sumarme al proximo"): se miden en GA4 y como Contact en Meta. */
+  function whatsappEventos() {
+    $$('[data-wa-evento]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (window.dataLayer) {
+          window.dataLayer.push({ event: 'whatsapp_evento', evento_id: a.dataset.waEvento,
+                                  accion: a.dataset.waAccion });
+        }
+        if (window.fbq) {
+          window.fbq('track', 'Contact', { content_name: a.dataset.waEvento,
+                                           content_category: a.dataset.waAccion });
+        }
+      });
+    });
+  }
+
   /* ---------- demo de Boxer + Claude ---------- */
   function chat() {
     var feed = $('[data-chat-feed]');
@@ -609,6 +626,7 @@
     formularios();
     eventosVigentes();
     inscripciones();
+    whatsappEventos();
     chat();
   }
 

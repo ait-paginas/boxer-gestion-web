@@ -1,5 +1,5 @@
 {
-  "_como_se_usa": "Webinars, workshops, charlas y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html, la pagina propia de cada evento y el sitemap). id = codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM; workshops WS-DDMM). pagina = nombre del archivo de su pagina propia, sin .html (la URL queda boxergestion.com/<pagina>): es la que se pauta. inicio = fecha y hora de Argentina con -03:00. Cuando el evento termina pasa solo a 'Ya realizados'. portada_texto = el texto grande de la portada de la tarjeta (si hay 'imagen', se usa la imagen). bonus = recuadro naranja en la pagina. Oradores: rol y foto opcional (archivo en uploads/). completo = true lo saca del formulario y muestra 'Cupo completo'. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true.",
+  "_como_se_usa": "Webinars, workshops, charlas y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html, la pagina propia de cada evento y el sitemap). id = codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM; workshops WS-DDMM). pagina = nombre del archivo de su pagina propia, sin .html (la URL queda boxergestion.com/<pagina>): es la que se pauta. Un evento con varias fechas (ej. el workshop) lleva 'sesiones': [{id, inicio}, ...] en lugar de 'inicio': una sola pagina y su formulario deja elegir la fecha; a n8n llega el id de la fecha elegida. inicio = fecha y hora de Argentina con -03:00. Cuando el evento termina pasa solo a 'Ya realizados'. portada_texto = el texto grande de la portada de la tarjeta (si hay 'imagen', se usa la imagen). grabacion = false saca el boton 'Solicitar grabacion' de los ya realizados (los workshops no se graban: invitan a sumarse al proximo). bonus = recuadro naranja en la pagina. Oradores: rol y foto opcional (archivo en uploads/). completo = true lo saca del formulario y muestra 'Cupo completo'. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true.",
   "eventos": [
     {
       "id": "WEB-1712",
@@ -31,13 +31,23 @@
       "portada_texto": "IA avanzada con Claude"
     },
     {
-      "id": "WS-2212",
+      "id": "WS-IA",
       "borrador": true,
-      "pagina": "workshop-ia-22-diciembre",
+      "pagina": "workshop-ia-casas-de-repuestos",
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
+      "portada_texto": "Workshop de IA",
       "bajada": "Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.",
-      "inicio": "2026-12-22T13:00:00-03:00",
+      "sesiones": [
+        {
+          "id": "WS-2212",
+          "inicio": "2026-12-22T13:00:00-03:00"
+        },
+        {
+          "id": "WS-2912",
+          "inicio": "2026-12-29T13:00:00-03:00"
+        }
+      ],
       "duracion_min": 90,
       "modalidad": "Online y en vivo por Google Meet",
       "gratis": true,
@@ -54,6 +64,7 @@
         "Por qué tener centralizados los datos del negocio (stock, ventas, clientes) cambia todo lo que la IA puede hacer por vos.",
         "Casos del día a día: Mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo."
       ],
+      "bonus": "Durante una semana después del workshop nos podés escribir con cualquier duda que te haya quedado.",
       "oradores": [
         {
           "nombre": "Joana Villarreal",
@@ -63,9 +74,7 @@
           "nombre": "Yamila Sampedro",
           "rol": "SDR y asesora comercial"
         }
-      ],
-      "portada_texto": "Workshop de IA",
-      "bonus": "Durante una semana después del workshop nos podés escribir con cualquier duda que te haya quedado."
+      ]
     },
     {
       "id": "WEB-2812",
@@ -97,43 +106,6 @@
         }
       ],
       "portada_texto": "Cuenta corriente con IA"
-    },
-    {
-      "id": "WS-2912",
-      "borrador": true,
-      "pagina": "workshop-ia-29-diciembre",
-      "tipo": "workshop",
-      "titulo": "Workshop IA para Casas de Repuestos",
-      "bajada": "Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.",
-      "inicio": "2026-12-29T13:00:00-03:00",
-      "duracion_min": 90,
-      "modalidad": "Online y en vivo por Google Meet",
-      "gratis": true,
-      "cupo_texto": "Grupos de hasta 10 personas",
-      "destacados": [
-        "Grupos de hasta 10 personas",
-        "1 hora y media en vivo",
-        "Una semana de consultas después"
-      ],
-      "para_quien": "Dueños y encargados de casas de repuestos, talleres y lubricentros que quieren empezar a usar inteligencia artificial en el día a día. No hace falta experiencia previa.",
-      "temario": [
-        "Qué es la inteligencia artificial y cómo funciona Claude, explicado simple y sin tecnicismos.",
-        "Cada función de Claude, una por una, y para qué te sirve en el día a día del negocio.",
-        "Por qué tener centralizados los datos del negocio (stock, ventas, clientes) cambia todo lo que la IA puede hacer por vos.",
-        "Casos del día a día: Mirar el stock y las ventas, contestar una consulta del mostrador, armar un mensaje de cobranza y describir un repuesto para publicarlo."
-      ],
-      "oradores": [
-        {
-          "nombre": "Joana Villarreal",
-          "rol": "Growth Operator"
-        },
-        {
-          "nombre": "Yamila Sampedro",
-          "rol": "SDR y asesora comercial"
-        }
-      ],
-      "portada_texto": "Workshop de IA",
-      "bonus": "Durante una semana después del workshop nos podés escribir con cualquier duda que te haya quedado."
     },
     {
       "id": "WS-1512",

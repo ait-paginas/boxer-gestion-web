@@ -42,6 +42,8 @@ SITIO = "https://boxergestion.com"
 ART = dt.timezone(dt.timedelta(hours=-3))
 MARCA_GENERADO = "<!-- GENERADO por scripts/eventos.py desde data/eventos.json: no editar a mano -->"
 INSTAGRAM = "https://www.instagram.com/boxergestion/"
+# WhatsApp comercial (el mismo de la landing de Ads): "Solicitar grabacion" de los ya realizados.
+WHATSAPP = "5491180590819"
 
 # Tienen que coincidir con lo que espera el flujo de n8n `inscripcion-eventos`.
 WEBHOOK = "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos"
@@ -60,7 +62,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 # El orden es el de los grupos del select del formulario general.
 TIPOS = {"workshop": ("Workshop", "Workshops", "groups"), "webinar": ("Webinar", "Webinars", "videocam"),
          "curso": ("Curso", "Cursos", "school"), "charla": ("Charla", "Charlas", "record_voice_over")}
-SIEMPRE = ["id", "tipo", "titulo", "bajada", "inicio", "duracion_min"]
+SIEMPRE = ["id", "tipo", "titulo", "bajada", "duracion_min"]
 CON_PAGINA = ["modalidad", "para_quien", "temario"]
 
 e = html.escape
@@ -87,14 +89,36 @@ def cargar() -> list[dict]:
                 sys.exit(f"data/eventos.json: {ev['id']}: pagina '{ev['pagina']}' no sirve "
                          "(minusculas, numeros y guiones; ni repetida ni una pagina que ya existe)")
             paginas.add(ev["pagina"])
-        ev["_inicio"] = dt.datetime.fromisoformat(ev["inicio"])
-        if ev["_inicio"].tzinfo is None:
-            sys.exit(f"data/eventos.json: {ev['id']}: a 'inicio' le falta la zona horaria (-03:00)")
-        ev["_fin"] = ev["_inicio"] + dt.timedelta(minutes=int(ev["duracion_min"]))
+        # Un evento puede tener varias fechas ("sesiones", cada una con su id e
+        # inicio): una sola pagina y un select para elegir la fecha. Si no,
+        # es una sesion con el id e inicio del evento.
+        crudas = ev.get("sesiones") or [{"id": ev["id"], "inicio": ev.get("inicio"), "completo": ev.get("completo")}]
+        ev["_sesiones"] = []
+        for se in crudas:
+            if not se.get("inicio") or not se.get("id"):
+                sys.exit(f"data/eventos.json: {ev['id']}: a una fecha le falta 'id' o 'inicio'")
+            if se["id"] != ev["id"]:
+                if not re.fullmatch(r"[A-Za-z0-9-]+", se["id"]) or se["id"] in ids:
+                    sys.exit(f"data/eventos.json: el id {se['id']} esta repetido o tiene caracteres raros")
+                ids.add(se["id"])
+            ini = dt.datetime.fromisoformat(se["inicio"])
+            if ini.tzinfo is None:
+                sys.exit(f"data/eventos.json: {se['id']}: a 'inicio' le falta la zona horaria (-03:00)")
+            ev["_sesiones"].append({"id": se["id"], "_inicio": ini, "completo": bool(se.get("completo")),
+                                    "_fin": ini + dt.timedelta(minutes=int(ev["duracion_min"]))})
+        ev["_sesiones"].sort(key=lambda x: x["_inicio"])
+        ev["_inicio"], ev["_fin"] = ev["_sesiones"][0]["_inicio"], ev["_sesiones"][-1]["_fin"]
     return eventos
 
 
 def separar(eventos, ahora):
+    for ev in eventos:
+        vig = [x for x in ev["_sesiones"] if x["_fin"] > ahora]
+        ev["_ref"] = vig or ev["_sesiones"]          # las fechas que se muestran
+        ev["_abiertas"] = [x for x in vig if not x["completo"]]
+        ev["_inicio"] = ev["_ref"][0]["_inicio"]
+        if vig and not ev["_abiertas"]:
+            ev["completo"] = True
     prox = sorted((ev for ev in eventos if ev["_fin"] > ahora), key=lambda ev: ev["_inicio"])
     pasados = sorted((ev for ev in eventos if ev["_fin"] <= ahora), key=lambda ev: ev["_inicio"], reverse=True)
     return prox, pasados
@@ -110,19 +134,37 @@ def url_pagina(ev): return f"{SITIO}/{ev['pagina']}"
 
 
 def fecha_larga(ev):
+    """'Martes 22 de diciembre' o, con varias fechas, 'Martes 22 y 29 de diciembre'."""
     if ev.get("fecha_texto"):
         return ev["fecha_texto"]
-    d = local(ev["_inicio"])
-    return f"{DIAS[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]}"
+    ds = [local(x["_inicio"]) for x in ev.get("_ref") or ev["_sesiones"]]
+    def una(d): return f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]}"
+    if len({(d.month, d.weekday()) for d in ds}) == 1:
+        dias = [str(d.day) for d in ds]
+        nums = dias[0] if len(dias) == 1 else ", ".join(dias[:-1]) + " y " + dias[-1]
+        texto = f"{DIAS[ds[0].weekday()]}{'s' if len(ds) > 1 and not DIAS[ds[0].weekday()].endswith('s') else ''} {nums} de {MESES[ds[0].month - 1]}"
+    else:
+        textos = [una(d) for d in ds]
+        texto = textos[0] if len(textos) == 1 else ", ".join(textos[:-1]) + " y " + textos[-1]
+    return texto[0].upper() + texto[1:]
 
 
-def fecha_corta(ev):
-    d = local(ev["_inicio"])
+def fecha_corta_sesion(x):
+    d = local(x["_inicio"])
     return f"{DIAS[d.weekday()][:3].capitalize()} {d.day:02d}/{d.month:02d}"
 
 
+def fecha_corta(ev):
+    ref = ev.get("_ref") or ev["_sesiones"]
+    if len(ref) == 1:
+        return fecha_corta_sesion(ref[0])
+    partes = [fecha_corta_sesion(ref[0])] + [f"{local(x['_inicio']).day:02d}/{local(x['_inicio']).month:02d}" for x in ref[1:]]
+    return ", ".join(partes[:-1]) + " y " + partes[-1]
+
+
 def horario(ev):
-    return f"{hora(ev['_inicio'])} a {hora(ev['_fin'])} hs (hora de Argentina)"
+    x = (ev.get("_ref") or ev["_sesiones"])[0]
+    return f"{hora(x['_inicio'])} a {hora(x['_fin'])} hs (hora de Argentina)"
 
 
 def duracion(ev):
@@ -185,8 +227,7 @@ def portada(ev, pasado=False):
         return (f'<div style="aspect-ratio:16/9;background:#E4E3F0;{gris}"><img src="{e(ev["imagen"])}" alt="{e(ev["titulo"])}" '
                 f'loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover"></div>')
     fondo, acento = PORTADAS[ev["tipo"]]
-    d = local(ev["_inicio"])
-    fecha = ev.get("fecha_texto") or f"{DIAS[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]}"
+    fecha = fecha_larga(ev)
     return f'''<div aria-hidden="true" style="position:relative;aspect-ratio:16/9;overflow:hidden;background:{fondo};color:#fff;{gris}">
         <span style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)"></span>
         <span style="position:absolute;right:40px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)"></span>
@@ -211,15 +252,15 @@ def ocultos():
         "referrer", "aterrizaje"))
 
 
-def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
+def formulario(formulario_id, titulo, exito_txt, evento=None, opciones="", etiqueta_select="¿A cuál te querés anotar?"):
     """Formulario de inscripcion. Con `evento` va fijo a ese evento; si no, lleva
     un select (opciones) y boxer.js completa evento_titulo/fecha/tipo al enviar."""
     tipos = '<option value="">Elegí una opción</option>' + "".join(
         f'<option value="{e(v)}">{e(t)}</option>' for v, t in TIPOS_NEGOCIO)
     if evento:
-        fijos = (f'<input type="hidden" name="evento_id" value="{e(evento["id"])}">\n'
+        fijos = (f'<input type="hidden" name="evento_id" value="{e(evento["_abiertas"][0]["id"] if evento.get("_abiertas") else evento["id"])}">\n'
                  f'<input type="hidden" name="evento_titulo" value="{e(evento["titulo"])}">\n'
-                 f'<input type="hidden" name="evento_fecha" value="{evento["_inicio"].isoformat()}">\n'
+                 f'<input type="hidden" name="evento_fecha" value="{(evento["_abiertas"][0] if evento.get("_abiertas") else evento)["_inicio"].isoformat()}">\n'
                  f'<input type="hidden" name="evento_tipo" value="{e(evento["tipo"])}">')
         selector = ""
         nota = f"Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de este {tipo_txt(evento).lower()}."
@@ -227,7 +268,7 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
         fijos = ('<input type="hidden" name="evento_titulo" value="">\n'
                  '<input type="hidden" name="evento_fecha" value="">\n'
                  '<input type="hidden" name="evento_tipo" value="">')
-        selector = campo("¿A cuál te querés anotar? <span style=\"color:#C4183C\">*</span>",
+        selector = campo(f"{etiqueta_select} <span style=\"color:#C4183C\">*</span>",
                          f'<select name="evento_id" style="{ESTILO_INPUT}" required><option value="">Elegí la fecha</option>{opciones}</select>')
         nota = "Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de lo que elegiste."
     return f'''<form id="inscripcion" data-formcard="" data-bxevento="" data-webhook="{WEBHOOK}" data-token="{TOKEN}" data-formulario="{e(formulario_id)}" style="scroll-margin-top:96px;background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
@@ -242,8 +283,8 @@ def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
       <div data-si="noEnviado" style="display:contents">
         <div style="display:flex;flex-direction:column;gap:14px">
           <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">{titulo}</div>
-          {selector}
           <div style="font-size:12px;color:#6B6A89;margin-top:-6px">Los campos con <span style="color:#C4183C">*</span> son obligatorios.</div>
+          {selector}
           {campo("Nombre y apellido <span style=\"color:#C4183C\">*</span>", f'<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="{ESTILO_INPUT}" required>')}
           {campo("WhatsApp <span style=\"color:#C4183C\">*</span>", f'<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="{ESTILO_INPUT};font-variant-numeric:tabular-nums" required>')}
           {campo("Email <span style=\"color:#C4183C\">*</span>", f'<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="{ESTILO_INPUT}" required>')}
@@ -296,22 +337,37 @@ def tarjeta_pasada(ev):
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
         {linea_or}
+        {boton_whatsapp(ev)}
       </div>
     </div>'''
 
 
+def boton_whatsapp(ev):
+    """Pedir la grabacion por WhatsApp (asi queda el contacto). Los workshops no
+    se graban: el boton invita a sumarse al proximo."""
+    from urllib.parse import quote
+    graba = ev.get("grabacion", ev["tipo"] != "workshop")
+    if graba:
+        texto, msj, accion = "Solicitar grabación", f'Hola! Quiero la grabación del {tipo_txt(ev).lower()} "{ev["titulo"]}" ({fecha_larga(ev).lower()}).', "grabacion"
+    else:
+        texto, msj, accion = "Quiero sumarme al próximo", f'Hola! Me interesa sumarme al próximo {tipo_txt(ev).lower()}: "{ev["titulo"]}".', "proximo"
+    return (f'<a href="https://wa.me/{WHATSAPP}?text={quote(msj)}" target="_blank" rel="noopener" data-wa-evento="{e(ev["id"])}" data-wa-accion="{accion}" '
+            f'class="bxh8" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#17C671;color:#0B3D22;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px">'
+            f'<i class="material-icons" style="font-size:18px">{"play_circle" if graba else "chat"}</i>{texto}</a>')
+
+
+def opcion(ev, x, con_titulo=True):
+    texto = f"{fecha_corta_sesion(x)} · {hora(x['_inicio'])} hs" + (f" · {ev['titulo']}" if con_titulo else "")
+    return (f'<option value="{e(x["id"])}" data-titulo="{e(ev["titulo"])}" data-fecha="{x["_inicio"].isoformat()}" '
+            f'data-tipo="{e(ev["tipo"])}" data-evento-fin="{x["_fin"].isoformat()}">{e(texto)}</option>')
+
+
 def opciones_select(prox):
-    abiertos = [ev for ev in prox if not ev.get("completo")]
     grupos = []
     for clave, (_, plural, _) in TIPOS.items():
-        evs = [ev for ev in abiertos if ev["tipo"] == clave]
-        if not evs:
-            continue
-        ops = "".join(
-            f'<option value="{e(ev["id"])}" data-titulo="{e(ev["titulo"])}" data-fecha="{ev["_inicio"].isoformat()}" '
-            f'data-tipo="{e(ev["tipo"])}" data-evento-fin="{ev["_fin"].isoformat()}">'
-            f'{e(fecha_corta(ev))} · {hora(ev["_inicio"])} hs · {e(ev["titulo"])}</option>' for ev in evs)
-        grupos.append(f'<optgroup label="{e(plural)}">{ops}</optgroup>')
+        ops = [(x["_inicio"], opcion(ev, x)) for ev in prox if ev["tipo"] == clave for x in ev["_abiertas"]]
+        if ops:
+            grupos.append(f'<optgroup label="{e(plural)}">{"".join(o for _, o in sorted(ops))}</optgroup>')
     return "".join(grupos)
 
 
@@ -330,16 +386,16 @@ def ld(grafo):
     return f'<script type="application/ld+json">\n{cuerpo}\n</script>'
 
 
-def ld_evento(ev):
+def ld_evento(ev, x):
     url = url_pagina(ev) if ev.get("pagina") else f"{SITIO}/webinars"
     item = {
         "@type": "Event",
-        "@id": f"{url}#evento",
+        "@id": f"{url}#{x['id']}",
         "name": ev["titulo"],
         "description": ev["bajada"],
         "url": url,
-        "startDate": ev["_inicio"].isoformat(),
-        "endDate": ev["_fin"].isoformat(),
+        "startDate": x["_inicio"].isoformat(),
+        "endDate": x["_fin"].isoformat(),
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/" + ("OnlineEventAttendanceMode" if online(ev) else "OfflineEventAttendanceMode"),
         "location": ({"@type": "VirtualLocation", "url": url} if online(ev)
@@ -350,7 +406,7 @@ def ld_evento(ev):
         "isAccessibleForFree": bool(ev.get("gratis", True)),
         "organizer": {"@type": "Organization", "name": "Boxer Gestión", "url": f"{SITIO}/"},
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS", "url": url,
-                   "availability": "https://schema.org/" + ("SoldOut" if ev.get("completo") else "InStock"),
+                   "availability": "https://schema.org/" + ("SoldOut" if x["completo"] else "InStock"),
                    "validFrom": "2026-01-01T00:00:00-03:00"},
     }
     if ev.get("para_quien"):
@@ -473,6 +529,12 @@ def pagina_evento(ev, prox, ahora, c):
       <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Este grupo ya se llenó. Mirá las otras fechas y reservá tu lugar.</p>
       <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver otras fechas</a>
     </div>'''
+    elif len(ev["_abiertas"]) > 1:
+        bloque_abierto = formulario(
+            f"evento-{ev['id'].lower()}", "Reservá tu lugar gratis",
+            f"Te reservamos el lugar en la fecha que elegiste. Antes del {tipo.lower()} te mandamos el link para conectarte.",
+            opciones="".join(opcion(ev, x, con_titulo=False) for x in ev["_abiertas"]),
+            etiqueta_select="¿En qué fecha querés participar?")
     else:
         bloque_abierto = formulario(f"evento-{ev['id'].lower()}", "Reservá tu lugar gratis", exito, evento=ev)
     bloque_pasado = f'''<div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
@@ -501,7 +563,7 @@ def pagina_evento(ev, prox, ahora, c):
   </div>
 </section>'''
 
-    grafo = [ld_evento(ev),
+    grafo = [*[ld_evento(ev, x) for x in ev["_ref"]],
              {"@type": "BreadcrumbList", "itemListElement": [
                  {"@type": "ListItem", "position": 1, "name": "Inicio", "item": f"{SITIO}/"},
                  {"@type": "ListItem", "position": 2, "name": "Webinars y cursos", "item": f"{SITIO}/webinars"},

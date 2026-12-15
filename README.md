@@ -197,6 +197,16 @@ el script). Los que no tienen `pagina` (por ejemplo, eventos viejos) solo
 aparecen en "Ya realizados". `"completo": true` lo saca del formulario general
 y muestra "Cupo completo".
 
+- **Varias fechas, una sola página** (como el workshop): en lugar de `inicio`,
+  `"sesiones": [{"id": "WS-2212", "inicio": "..."}, ...]`. La página y su
+  formulario dejan elegir la fecha, y a n8n llega el `id` de la fecha elegida.
+  Cada fecha desaparece del selector cuando termina.
+- **Ya realizados:** cada tarjeta tiene un botón de WhatsApp (número comercial
+  de la landing de Ads) que abre el chat con un mensaje armado: "Solicitar
+  grabación" o, si `"grabacion": false` (los workshops, que no se graban),
+  "Quiero sumarme al próximo". El clic se mide en GA4 (`whatsapp_evento`) y
+  como `Contact` en Meta.
+
 - `"borrador": true` muestra una etiqueta roja y **frena la publicación** en
   `chequear.py` hasta que Joana confirme los textos.
 - `chequear.py` también frena si lo generado no está al día con el JSON.
