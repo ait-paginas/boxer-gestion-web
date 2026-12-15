@@ -25,6 +25,28 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+<!-- EVENTOS:SITEMAP:INICIO (lo genera scripts/eventos.py desde data/eventos.json: no editar a mano) -->
+  <url>
+    <loc>https://boxergestion.com/webinar-ia-avanzada-claude</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://boxergestion.com/workshop-ia-22-diciembre</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://boxergestion.com/webinar-cuenta-corriente-ia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://boxergestion.com/workshop-ia-29-diciembre</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+<!-- EVENTOS:SITEMAP:FIN -->
   <url>
     <loc>https://boxergestion.com/sistema-gestion-casas-de-repuestos</loc>
     <changefreq>monthly</changefreq>

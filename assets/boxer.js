@@ -327,24 +327,40 @@
     });
   }
 
-  /* ---------- webinars y cursos (webinars.html) ---------- */
-  /* Las tarjetas vienen escritas en el HTML por scripts/eventos.py. Aca solo se
-   * ocultan las que ya terminaron desde la ultima vez que se armo la pagina, y
-   * si no queda ninguna se muestra el aviso con el link a la comunidad.
+  /* ---------- webinars y cursos (webinars.html y la pagina de cada evento) ---------- */
+  /* Todo viene escrito en el HTML por scripts/eventos.py. Aca solo se corrige
+   * lo que haya terminado desde la ultima vez que se armaron las paginas:
+   *  - listado: se ocultan las tarjetas y se sacan del select los eventos que
+   *    ya terminaron; si no queda ninguno, aparece el aviso con el link a la
+   *    comunidad y se oculta el formulario general;
+   *  - pagina de un evento: si ya termino, se cambia el formulario por el
+   *    aviso de "ya se realizo".
    */
+  function yaTermino(iso) {
+    var fin = Date.parse(iso);
+    return !!fin && fin <= Date.now();
+  }
+
   function eventosVigentes() {
-    var ahora = Date.now();
-    var quedan = 0;
-    $$('article[data-evento-fin]').forEach(function (el) {
-      var fin = Date.parse(el.dataset.eventoFin);
-      if (fin && fin <= ahora) { el.hidden = true; } else { quedan++; }
+    var pagina = $('[data-evento-cierra]');
+    if (pagina && yaTermino(pagina.dataset.eventoCierra)) {
+      $$('[data-evento-abierto]').forEach(function (el) { el.hidden = true; });
+      $$('[data-evento-pasado]').forEach(function (el) { el.hidden = false; });
+    }
+
+    var tarjetas = $$('a[data-evento-fin]');
+    tarjetas.forEach(function (el) { if (yaTermino(el.dataset.eventoFin)) el.hidden = true; });
+    $$('option[data-evento-fin]').forEach(function (op) {
+      if (yaTermino(op.dataset.eventoFin)) op.remove();
     });
-    $$('a[data-evento-fin]').forEach(function (el) {
-      var fin = Date.parse(el.dataset.eventoFin);
-      if (fin && fin <= ahora) el.hidden = true;
-    });
+    $$('optgroup').forEach(function (g) { if (!g.children.length) g.remove(); });
+
+    var general = $('[data-eventos-general]');
+    if (general && !$$('option[data-evento-fin]', general).length) general.hidden = true;
     var vacio = $('[data-eventos-vacio]');
-    if (vacio && $$('article[data-evento-fin]').length) vacio.hidden = quedan > 0;
+    if (vacio && tarjetas.length) {
+      vacio.hidden = tarjetas.some(function (el) { return !el.hidden; });
+    }
   }
 
   /* Formularios de inscripcion (data-bxevento). Van a un webhook propio de n8n
@@ -375,6 +391,16 @@
         e.preventDefault();
         mostrar(cajaError, false);
 
+        // Formulario general del listado: el evento sale del select.
+        var elegido = form.elements.evento_id;
+        if (elegido && elegido.tagName === 'SELECT') {
+          var op = elegido.options[elegido.selectedIndex];
+          var d = (op && op.value) ? op.dataset : {};
+          form.elements.evento_titulo.value = d.titulo || '';
+          form.elements.evento_fecha.value = d.fecha || '';
+          form.elements.evento_tipo.value = d.tipo || '';
+        }
+
         var datos = {};
         UTMS.concat(CLICK_IDS, ['token', 'formulario', 'pagina', 'referrer', 'aterrizaje',
                                 'evento_id', 'evento_titulo', 'evento_fecha', 'evento_tipo',
@@ -387,6 +413,7 @@
         datos.telefono = datos.tel;
         datos.tipo_negocio = datos.tipo;
 
+        if (!datos.evento_id) { fallar('Elegí a qué fecha te querés anotar.'); return; }
         var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo', 'ciudad']
           .some(function (k) { return !datos[k]; });
         if (falta) { fallar('Completá todos los campos para anotarte.'); return; }

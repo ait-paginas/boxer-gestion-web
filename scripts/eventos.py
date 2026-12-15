@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Arma webinars.html a partir de data/eventos.json.
+"""Arma la seccion Webinars y cursos a partir de data/eventos.json.
 
 Uso (desde la raiz del repo):
 
-    python3 scripts/eventos.py           # reescribe las partes generadas de webinars.html
-    python3 scripts/eventos.py --check   # sale con 1 si webinars.html no esta al dia
+    python3 scripts/eventos.py           # reescribe todo lo generado
+    python3 scripts/eventos.py --check   # sale con 1 si algo no esta al dia
 
-Las tarjetas se escriben en el HTML (no se arman con JS) para que Google las
-lea igual que el resto de la web, junto con los datos estructurados `Event`.
-Solo se incluyen los eventos que todavia no terminaron, en orden de fecha.
-En el navegador, assets/boxer.js ademas oculta los que terminan despues de la
-ultima vez que se corrio este script, y muestra el aviso de "no hay eventos"
-si no queda ninguno.
+Que genera:
 
-Lo generado va entre marcas <!-- EVENTOS:<PARTE>:INICIO --> y
-<!-- EVENTOS:<PARTE>:FIN --> en webinars.html. No editar a mano adentro de
-las marcas: se pisa la proxima vez que se corra el script.
+- webinars.html (el listado): las partes entre marcas
+  <!-- EVENTOS:<PARTE>:INICIO --> y <!-- EVENTOS:<PARTE>:FIN -->:
+  proximas fechas, formulario general (con un select para elegir el evento),
+  eventos ya realizados, aviso de "no hay fechas" y datos estructurados.
+  Lo que esta fuera de las marcas se edita a mano.
+- Una pagina propia por cada evento que tenga "pagina" (<pagina>.html en la
+  raiz, la URL que se pauta), con el detalle, su formulario y los datos
+  estructurados Event. Se genera ENTERA: no editarla a mano. Toma el head,
+  los estilos, el menu y el pie de webinars.html, asi todo queda igual.
+- El bloque EVENTOS:SITEMAP de sitemap.xml, con las paginas de los eventos que
+  todavia no pasaron.
+
+Un evento que ya termino pasa solo a "Ya realizados" y su pagina muestra que
+ya se hizo (sin formulario). En el navegador, assets/boxer.js hace lo mismo
+con los que terminan despues de la ultima vez que se corrio este script.
 """
 from __future__ import annotations
 
@@ -29,40 +36,57 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, "data", "eventos.json")
-PAGINA = os.path.join(RAIZ, "webinars.html")
-URL = "https://boxergestion.com/webinars"
+HUB = "webinars.html"
+SITEMAP = "sitemap.xml"
+SITIO = "https://boxergestion.com"
 ART = dt.timezone(dt.timedelta(hours=-3))
+MARCA_GENERADO = "<!-- GENERADO por scripts/eventos.py desde data/eventos.json: no editar a mano -->"
+COMUNIDAD = "https://chat.whatsapp.com/JvZ0bDoFU16L9edRbBVFwM"
 
 # Tienen que coincidir con lo que espera el flujo de n8n `inscripcion-eventos`.
 WEBHOOK = "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos"
 TOKEN = "boxer-eventos-2026"
-FORMULARIO = "webinars-inscripcion"
+FORM_GENERAL = "eventos-general"
 # Mismos value que los formularios de demo (home, modulos, planes, asesoria).
 TIPOS_NEGOCIO = [("Casa de repuestos", "Repuestera"), ("Taller Mecánico", "Taller"),
                  ("Lubricentro", "Lubricentro"), ("Otro", "Otro")]
+# Paginas hechas a mano: un evento no puede usar estos nombres.
+RESERVADAS = {"index", "modulos", "planes", "comunidad", "asesoria", "webinars",
+              "sistema-gestion-casas-de-repuestos", "cerac-locro-2026"}
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
          "septiembre", "octubre", "noviembre", "diciembre"]
-CAMPOS = ["id", "tipo", "titulo", "bajada", "inicio", "duracion_min", "modalidad",
-          "para_quien", "temario"]
+# El orden es el de los grupos del select del formulario general.
+TIPOS = {"workshop": ("Workshop", "Workshops", "groups"), "webinar": ("Webinar", "Webinars", "videocam"),
+         "curso": ("Curso", "Cursos", "school"), "charla": ("Charla", "Charlas", "record_voice_over")}
+SIEMPRE = ["id", "tipo", "titulo", "bajada", "inicio", "duracion_min"]
+CON_PAGINA = ["modalidad", "para_quien", "temario"]
 
 e = html.escape
 
 
+# ---------- datos ----------
+
 def cargar() -> list[dict]:
     with open(DATOS, encoding="utf-8") as fh:
         eventos = json.load(fh)["eventos"]
-    ids = set()
+    ids, paginas = set(), set()
     for ev in eventos:
-        falta = [c for c in CAMPOS if not ev.get(c)]
+        falta = [c for c in SIEMPRE + (CON_PAGINA if ev.get("pagina") else []) if not ev.get(c)]
         if falta:
             sys.exit(f"data/eventos.json: al evento {ev.get('id', '?')} le falta {', '.join(falta)}")
-        if ev["id"] in ids:
-            sys.exit(f"data/eventos.json: el id {ev['id']} esta repetido")
-        if not re.fullmatch(r"[A-Za-z0-9-]+", ev["id"]):
-            sys.exit(f"data/eventos.json: el id {ev['id']} solo puede tener letras, numeros y guiones")
+        if not re.fullmatch(r"[A-Za-z0-9-]+", ev["id"]) or ev["id"] in ids:
+            sys.exit(f"data/eventos.json: el id {ev['id']} esta repetido o tiene caracteres raros")
         ids.add(ev["id"])
+        if ev["tipo"].lower() not in TIPOS:
+            sys.exit(f"data/eventos.json: {ev['id']}: tipo tiene que ser {', '.join(TIPOS)}")
+        ev["tipo"] = ev["tipo"].lower()
+        if ev.get("pagina"):
+            if not re.fullmatch(r"[a-z0-9-]+", ev["pagina"]) or ev["pagina"] in RESERVADAS or ev["pagina"] in paginas:
+                sys.exit(f"data/eventos.json: {ev['id']}: pagina '{ev['pagina']}' no sirve "
+                         "(minusculas, numeros y guiones; ni repetida ni una pagina que ya existe)")
+            paginas.add(ev["pagina"])
         ev["_inicio"] = dt.datetime.fromisoformat(ev["inicio"])
         if ev["_inicio"].tzinfo is None:
             sys.exit(f"data/eventos.json: {ev['id']}: a 'inicio' le falta la zona horaria (-03:00)")
@@ -70,270 +94,566 @@ def cargar() -> list[dict]:
     return eventos
 
 
-def vigentes(eventos: list[dict], ahora: dt.datetime) -> list[dict]:
-    return sorted((ev for ev in eventos if ev["_fin"] > ahora), key=lambda ev: ev["_inicio"])
+def separar(eventos, ahora):
+    prox = sorted((ev for ev in eventos if ev["_fin"] > ahora), key=lambda ev: ev["_inicio"])
+    pasados = sorted((ev for ev in eventos if ev["_fin"] <= ahora), key=lambda ev: ev["_inicio"], reverse=True)
+    return prox, pasados
 
 
-def hora(d: dt.datetime) -> str:
-    return d.strftime("%H:%M")
+# ---------- textos ----------
+
+def local(d): return d.astimezone(ART)
+def hora(d): return local(d).strftime("%H:%M")
+def tipo_txt(ev): return TIPOS[ev["tipo"]][0]
+def icono_tipo(ev): return TIPOS[ev["tipo"]][2]
+def url_pagina(ev): return f"{SITIO}/{ev['pagina']}"
 
 
-def fecha_larga(ev: dict) -> str:
-    d = ev["_inicio"].astimezone(ART)
+def fecha_larga(ev):
+    if ev.get("fecha_texto"):
+        return ev["fecha_texto"]
+    d = local(ev["_inicio"])
     return f"{DIAS[d.weekday()].capitalize()} {d.day} de {MESES[d.month - 1]}"
 
 
-def horario(ev: dict) -> str:
-    return f"{hora(ev['_inicio'].astimezone(ART))} a {hora(ev['_fin'].astimezone(ART))} hs (hora de Argentina)"
+def fecha_corta(ev):
+    d = local(ev["_inicio"])
+    return f"{DIAS[d.weekday()][:3].capitalize()} {d.day:02d}/{d.month:02d}"
 
 
-def duracion(ev: dict) -> str:
+def horario(ev):
+    return f"{hora(ev['_inicio'])} a {hora(ev['_fin'])} hs (hora de Argentina)"
+
+
+def duracion(ev):
     m = int(ev["duracion_min"])
-    if m % 60 == 0:
-        return "1 hora" if m == 60 else f"{m // 60} horas"
+    if m == 60: return "1 hora"
+    if m == 90: return "1 hora y media"
+    if m % 60 == 0: return f"{m // 60} horas"
     return f"{m} minutos" if m < 60 else f"{m // 60} h {m % 60} min"
 
 
-def tipo_txt(ev: dict) -> str:
-    return {"webinar": "Webinar", "curso": "Curso"}.get(ev["tipo"].lower(), ev["tipo"].capitalize())
+def online(ev):
+    return any(p in ev.get("modalidad", "").lower() for p in ("meet", "zoom", "online", "virtual"))
 
 
-def datos_iso(ev: dict) -> str:
-    return ev["_inicio"].isoformat()
+def iniciales(nombre):
+    return "".join(p[0] for p in nombre.split()[:2]).upper()
 
 
-# ---------- partes de la pagina ----------
+# ---------- piezas ----------
 
-def agenda(evs: list[dict]) -> str:
-    if not evs:
-        return ""
-    filas = []
-    for ev in evs:
-        d = ev["_inicio"].astimezone(ART)
-        filas.append(f'''    <a href="#{e(ev["id"])}" data-evento-fin="{ev["_fin"].isoformat()}" class="bxh6" style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #ECECF1;border-radius:16px;padding:14px 18px;color:#18163D;transition:background .18s,border-color .18s">
-      <span style="flex:none;width:58px;text-align:center;border-radius:12px;background:#FEF5E8;padding:8px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">{e(MESES[d.month - 1][:3])}</span><span style="display:block;font-size:24px;font-weight:800;line-height:1">{d.day}</span></span>
-      <span style="flex:1;min-width:0"><span style="display:block;font-size:12px;font-weight:700;color:#6B6A89">{e(tipo_txt(ev))} · {e(DIAS[d.weekday()].capitalize())} {hora(d)} hs</span><span style="display:block;font-size:16px;font-weight:700;line-height:1.3;margin-top:2px">{e(ev["titulo"])}</span></span>
-      <i class="material-icons" style="flex:none;color:#E2881C">arrow_downward</i>
-    </a>''')
-    return ('  <div data-agenda="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:40px">\n'
-            + "\n".join(filas) + "\n  </div>")
+ESTILO_INPUT = "border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9"
+REVEAL = "opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)"
+KICKER = "font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3368B2"
+H2 = "font-size:clamp(28px,3.2vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.025em;margin:14px 0 0;color:#18163D;text-wrap:balance"
 
 
-def dato(icono: str, etiqueta: str, valor: str) -> str:
-    return (f'<div style="display:flex;gap:12px;align-items:flex-start"><i class="material-icons" style="font-size:20px;color:#3368B2;margin-top:2px">{icono}</i>'
-            f'<div><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89">{etiqueta}</div>'
-            f'<div style="font-size:15px;font-weight:600;color:#18163D;margin-top:2px">{valor}</div></div></div>')
+def chip(texto, color, fondo, icono=None):
+    ic = f'<i class="material-icons" style="font-size:16px">{icono}</i>' if icono else ""
+    return (f'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;'
+            f'text-transform:uppercase;color:{color};background:{fondo};padding:6px 12px;border-radius:999px">{ic}{e(texto)}</span>')
 
 
-def campo(etiqueta: str, control: str) -> str:
+def chips(ev, en_vivo=True):
+    out = [chip(f"{tipo_txt(ev)} en vivo" if en_vivo else tipo_txt(ev), "#3368B2", "#E6EEF8", icono_tipo(ev))]
+    if ev.get("gratis", True):
+        out.append(chip("Gratis", "#0B3D22", "#BDF0D5"))
+    if ev.get("completo") and en_vivo:
+        out.append(chip("Cupo completo", "#B96B10", "#FCE8CE"))
+    if ev.get("borrador"):
+        out.append(chip("Borrador: textos a confirmar", "#fff", "#C4183C"))
+    return "".join(out)
+
+
+def campo(etiqueta, control):
     return f'<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#4A4770">{etiqueta}{control}</label>'
 
 
-ESTILO_INPUT = "border:1px solid #DCDBE3;border-radius:8px;padding:12px 14px;font:inherit;font-size:15px;font-weight:500;color:#18163D;background:#F9F9F9"
-
-
-def formulario(ev: dict) -> str:
-    opciones = '<option value="">Elegí una opción</option>' + "".join(
-        f'<option value="{e(v)}">{e(t)}</option>' for v, t in TIPOS_NEGOCIO)
-    ocultos = "\n".join(f'<input type="hidden" name="{n}" value="">' for n in (
+def ocultos():
+    return "\n".join(f'<input type="hidden" name="{n}" value="">' for n in (
         "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
         "gclid", "gbraid", "wbraid", "fbclid", "token", "formulario", "pagina",
         "referrer", "aterrizaje"))
-    return f'''    <form data-formcard="" data-bxevento="" data-webhook="{WEBHOOK}" data-token="{TOKEN}" data-formulario="{FORMULARIO}" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+
+
+def formulario(formulario_id, titulo, exito_txt, evento=None, opciones=""):
+    """Formulario de inscripcion. Con `evento` va fijo a ese evento; si no, lleva
+    un select (opciones) y boxer.js completa evento_titulo/fecha/tipo al enviar."""
+    tipos = '<option value="">Elegí una opción</option>' + "".join(
+        f'<option value="{e(v)}">{e(t)}</option>' for v, t in TIPOS_NEGOCIO)
+    if evento:
+        fijos = (f'<input type="hidden" name="evento_id" value="{e(evento["id"])}">\n'
+                 f'<input type="hidden" name="evento_titulo" value="{e(evento["titulo"])}">\n'
+                 f'<input type="hidden" name="evento_fecha" value="{evento["_inicio"].isoformat()}">\n'
+                 f'<input type="hidden" name="evento_tipo" value="{e(evento["tipo"])}">')
+        selector = ""
+        nota = f"Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de este {tipo_txt(evento).lower()}."
+    else:
+        fijos = ('<input type="hidden" name="evento_titulo" value="">\n'
+                 '<input type="hidden" name="evento_fecha" value="">\n'
+                 '<input type="hidden" name="evento_tipo" value="">')
+        selector = campo("¿A cuál te querés anotar?",
+                         f'<select name="evento_id" style="{ESTILO_INPUT}" required><option value="">Elegí la fecha</option>{opciones}</select>')
+        nota = "Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de lo que elegiste."
+    return f'''<form id="inscripcion" data-formcard="" data-bxevento="" data-webhook="{WEBHOOK}" data-token="{TOKEN}" data-formulario="{e(formulario_id)}" style="scroll-margin-top:96px;background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
       <div data-si="enviado" style="display:contents">
         <div style="text-align:center;padding:24px 8px;animation:bxFadeUp .4s ease-out both">
           <div style="width:64px;height:64px;border-radius:50%;background:#E1F7EC;display:grid;place-items:center;margin:0 auto"><i class="material-icons" style="font-size:34px;color:#17C671">check</i></div>
           <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:18px;letter-spacing:-.01em">¡Listo, ya estás anotado!</div>
-          <p style="font-size:15px;color:#4A4770;line-height:1.55;margin:10px 0 0">Te esperamos el {e(fecha_larga(ev).lower())} a las {hora(ev["_inicio"].astimezone(ART))} hs. Antes del {e(tipo_txt(ev).lower())} te mandamos el link para conectarte.</p>
+          <p style="font-size:15px;color:#4A4770;line-height:1.55;margin:10px 0 0">{exito_txt}</p>
           <button type="button" data-accion="reset" style="margin-top:20px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#3368B2;cursor:pointer">Anotar a otra persona</button>
         </div>
       </div>
       <div data-si="noEnviado" style="display:contents">
         <div style="display:flex;flex-direction:column;gap:14px">
-          <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">Reservá tu lugar gratis</div>
+          <div data-formtitle="" style="font-size:18px;font-weight:800;color:#18163D;letter-spacing:-.01em">{titulo}</div>
+          {selector}
           {campo("Nombre y apellido", f'<input name="nombre" autocomplete="name" placeholder="Tu nombre y apellido" style="{ESTILO_INPUT}" required>')}
           {campo("WhatsApp", f'<input name="tel" type="tel" autocomplete="tel" placeholder="+54 9 11 1234 5678" style="{ESTILO_INPUT};font-variant-numeric:tabular-nums" required>')}
           {campo("Email", f'<input name="email" type="email" autocomplete="email" placeholder="tu@email.com" style="{ESTILO_INPUT}" required>')}
           {campo("Nombre del negocio", f'<input name="negocio" autocomplete="organization" placeholder="Repuestos San Martín" style="{ESTILO_INPUT}" required>')}
-          {campo("Tipo de negocio", f'<select name="tipo" style="{ESTILO_INPUT}" required>{opciones}</select>')}
+          {campo("Tipo de negocio", f'<select name="tipo" style="{ESTILO_INPUT}" required>{tipos}</select>')}
           {campo("Ciudad", f'<input name="ciudad" autocomplete="address-level2" placeholder="Córdoba" style="{ESTILO_INPUT}" required>')}
           <div data-si="hayError" style="display:contents">
             <div style="font-size:13px;font-weight:600;color:#C4183C"><span data-error></span></div>
           </div>
           <button type="submit" style="margin-top:4px;border:0;cursor:pointer;background:#E2881C;color:#18163D;font:inherit;font-size:15px;font-weight:700;padding:15px;border-radius:999px;transition:background .18s" class="bxh3">Quiero anotarme</button>
-          <div style="font-size:12px;color:#6B6A89;line-height:1.5">Es gratis. Usamos tus datos solo para mandarte el acceso y novedades de este {e(tipo_txt(ev).lower())}.</div>
+          <div style="font-size:12px;color:#6B6A89;line-height:1.5">{e(nota)}</div>
         </div>
       </div>
-<input type="hidden" name="evento_id" value="{e(ev["id"])}">
-<input type="hidden" name="evento_titulo" value="{e(ev["titulo"])}">
-<input type="hidden" name="evento_fecha" value="{datos_iso(ev)}">
-<input type="hidden" name="evento_tipo" value="{e(ev["tipo"].lower())}">
-{ocultos}
+{fijos}
+{ocultos()}
     </form>'''
 
 
-def tarjeta(ev: dict, i: int) -> str:
-    d = ev["_inicio"].astimezone(ART)
-    chips = [f'<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3368B2;background:#E6EEF8;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">{"school" if ev["tipo"].lower() == "curso" else "videocam"}</i>{e(tipo_txt(ev))} en vivo</span>']
-    if ev.get("gratis", True):
-        chips.append('<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#BDF0D5;padding:6px 12px;border-radius:999px">Gratis</span>')
-    if ev.get("borrador"):
-        chips.append('<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: textos a confirmar</span>')
-
-    datos = [dato("event", "Fecha", e(fecha_larga(ev))),
-             dato("schedule", "Horario", e(horario(ev))),
-             dato("timer", "Duración", e(duracion(ev))),
-             dato("laptop" if "meet" in ev["modalidad"].lower() or "zoom" in ev["modalidad"].lower() or "online" in ev["modalidad"].lower() else "place", "Modalidad", e(ev["modalidad"])),
-             dato("payments", "Costo", "Gratis" if ev.get("gratis", True) else e(str(ev.get("precio", ""))))]
-    if ev.get("cupo"):
-        datos.append(dato("group", "Cupo", f"{int(ev['cupo'])} lugares"))
-
-    temario = "\n".join(
-        f'          <li style="display:flex;gap:10px"><i class="material-icons" style="font-size:20px;color:#E2881C;flex:none">check_circle</i><span>{e(t)}</span></li>'
-        for t in ev["temario"])
-
-    if ev.get("oradores"):
-        oradores = "\n".join(
-            f'''          <div style="display:flex;align-items:center;gap:12px"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:#18163D;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px">{e("".join(p[0] for p in o["nombre"].split()[:2]).upper())}</span><span><span style="display:block;font-size:15px;font-weight:700;color:#18163D">{e(o["nombre"])}</span><span style="display:block;font-size:13px;color:#6B6A89">{e(o.get("rol", ""))}</span></span></div>'''
-            for o in ev["oradores"])
-    else:
-        oradores = '          <div style="font-size:15px;color:#4A4770">Equipo de Boxer Gestión (a confirmar).</div>'
-
-    imagen = ""
-    if ev.get("imagen"):
-        imagen = f'      <img src="{e(ev["imagen"])}" alt="{e(ev["titulo"])}" loading="lazy" decoding="async" style="display:block;width:100%;border-radius:16px;margin-bottom:28px">\n'
-
-    retardo = "" if i == 0 else ""
-    return f'''<article id="{e(ev["id"])}" data-evento-fin="{ev["_fin"].isoformat()}" style="scroll-margin-top:96px;margin-top:{48 if i else 0}px">
-  <div data-reveal="" data-cardpad="" style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1){retardo},transform .8s cubic-bezier(.2,.7,.2,1){retardo}">
-    <div>
-{imagen}      <div style="display:flex;flex-wrap:wrap;gap:8px">{"".join(chips)}</div>
-      <h3 style="font-size:clamp(26px,2.8vw,36px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:18px 0 0;color:#18163D;text-wrap:pretty">{e(ev["titulo"])}</h3>
-      <p style="font-size:17px;line-height:1.55;color:#4A4770;margin:14px 0 0;text-wrap:pretty">{e(ev["bajada"])}</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:28px;padding:24px;background:#F9F9F9;border-radius:16px">
-        {"".join(datos)}
+def tarjeta_proxima(ev):
+    """Tarjeta de la agenda: lleva a la pagina del evento."""
+    d = local(ev["_inicio"])
+    href = f'{ev["pagina"]}.html' if ev.get("pagina") else "#inscripcion"
+    oradores = " y ".join(o["nombre"] for o in ev.get("oradores", []))
+    linea_or = f'<div style="font-size:13px;color:#6B6A89;margin-top:10px">Con {e(oradores)}</div>' if oradores else ""
+    accion = "Ver detalle e inscribirme" if not ev.get("completo") else "Ver detalle"
+    return f'''    <a href="{href}" data-evento-fin="{ev["_fin"].isoformat()}" class="bxh4" style="display:flex;flex-direction:column;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;color:#18163D;transition:box-shadow .2s">
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <span style="flex:none;width:64px;text-align:center;border-radius:14px;background:#FEF5E8;padding:10px 0"><span style="display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B96B10">{e(MESES[d.month - 1][:3])}</span><span style="display:block;font-size:28px;font-weight:800;line-height:1">{d.day}</span><span style="display:block;font-size:11px;font-weight:700;color:#B96B10;margin-top:2px">{e(DIAS[d.weekday()][:3])}</span></span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">{chips(ev)}</div>
       </div>
-      <h4 style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;margin:32px 0 0">Qué vas a ver</h4>
-      <ul style="list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5;color:#2E2C5C">
-{temario}
-      </ul>
-      <h4 style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;margin:28px 0 0">Para quién es</h4>
-      <p style="font-size:15px;line-height:1.55;color:#2E2C5C;margin:10px 0 0">{e(ev["para_quien"])}</p>
-      <h4 style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;margin:28px 0 0">Quiénes lo dictan</h4>
-      <div style="display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:14px">
-{oradores}
+      <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:18px;text-wrap:pretty">{e(ev["titulo"])}</div>
+      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">{e(ev["bajada"])}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
+        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">schedule</i>{hora(ev["_inicio"])} hs · {e(duracion(ev))}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#3368B2">laptop</i>{e("Online" if online(ev) else ev.get("modalidad", ""))}</span>
       </div>
-    </div>
-{formulario(ev)}
-  </div>
-</article>'''
+      {linea_or}
+      <span style="display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:15px;font-weight:700;color:#E2881C">{accion}<i class="material-icons" style="font-size:20px">arrow_forward</i></span>
+    </a>'''
 
 
-def tarjetas(evs: list[dict]) -> str:
-    return "\n".join(tarjeta(ev, i) for i, ev in enumerate(evs))
+def tarjeta_pasada(ev):
+    oradores = " y ".join(o["nombre"] for o in ev.get("oradores", []))
+    linea_or = f'<div style="font-size:13px;color:#6B6A89;margin-top:10px">Con {e(oradores)}</div>' if oradores else ""
+    return f'''    <div style="background:#fff;border:1px solid #ECECF1;border-radius:20px;padding:24px">
+      <div style="display:flex;flex-wrap:wrap;gap:6px">{chip(tipo_txt(ev), "#4A4770", "#ECECF1", icono_tipo(ev))}{chip("Realizado", "#0B3D22", "#E1F7EC", "check")}{chip("Borrador: textos a confirmar", "#fff", "#C4183C") if ev.get("borrador") else ""}</div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:16px">{e(fecha_larga(ev))} de {local(ev["_inicio"]).year}</div>
+      <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
+      <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
+      {linea_or}
+    </div>'''
 
 
-def vacio(evs: list[dict]) -> str:
-    oculto = " hidden" if evs else ""
-    return f'''<div data-eventos-vacio=""{oculto} style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;text-align:center">
+def opciones_select(prox):
+    abiertos = [ev for ev in prox if not ev.get("completo")]
+    grupos = []
+    for clave, (_, plural, _) in TIPOS.items():
+        evs = [ev for ev in abiertos if ev["tipo"] == clave]
+        if not evs:
+            continue
+        ops = "".join(
+            f'<option value="{e(ev["id"])}" data-titulo="{e(ev["titulo"])}" data-fecha="{ev["_inicio"].isoformat()}" '
+            f'data-tipo="{e(ev["tipo"])}" data-evento-fin="{ev["_fin"].isoformat()}">'
+            f'{e(fecha_corta(ev))} · {hora(ev["_inicio"])} hs · {e(ev["titulo"])}</option>' for ev in evs)
+        grupos.append(f'<optgroup label="{e(plural)}">{ops}</optgroup>')
+    return "".join(grupos)
+
+
+def vacio(prox):
+    oculto = " hidden" if prox else ""
+    return f'''<div data-eventos-vacio=""{oculto} style="background:#fff;border:1px solid #DCDBE3;border-radius:28px;padding:48px;text-align:center;margin-top:40px">
   <i class="material-icons" style="font-size:40px;color:#E2881C">event_available</i>
   <div style="font-size:24px;font-weight:800;color:#18163D;margin-top:12px;letter-spacing:-.01em">Por ahora no hay fechas nuevas.</div>
-  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars y cursos. Sumate al grupo de la comunidad y te avisamos apenas abramos la inscripción.</p>
-  <a href="https://chat.whatsapp.com/JvZ0bDoFU16L9edRbBVFwM" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo de la comunidad</a>
+  <p style="font-size:16px;line-height:1.55;color:#4A4770;max-width:520px;margin:10px auto 0">Estamos armando los próximos webinars, workshops y cursos. Sumate al grupo de la comunidad y te avisamos apenas abramos la inscripción.</p>
+  <a href="{COMUNIDAD}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo de la comunidad</a>
 </div>'''
 
 
-def jsonld(evs: list[dict]) -> str:
-    grafo: list[dict] = [
-        {
-            "@type": "WebPage",
-            "@id": f"{URL}#webpage",
-            "url": URL,
-            "name": "Webinars y cursos gratuitos de Boxer Gestión",
-            "description": "Webinars y cursos gratuitos y en vivo para casas de repuestos, talleres y lubricentros.",
-            "inLanguage": "es-AR",
-            "isPartOf": {"@id": "https://boxergestion.com/#website"},
-            "about": {"@id": "https://boxergestion.com/#software"},
-        },
-        {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://boxergestion.com/"},
-                {"@type": "ListItem", "position": 2, "name": "Webinars y cursos", "item": URL},
-            ],
-        },
-    ]
-    for ev in evs:
-        online = any(p in ev["modalidad"].lower() for p in ("meet", "zoom", "online", "virtual"))
-        item = {
-            "@type": "Event",
-            "@id": f"{URL}#{ev['id']}",
-            "name": ev["titulo"],
-            "description": ev["bajada"],
-            "startDate": ev["_inicio"].isoformat(),
-            "endDate": ev["_fin"].isoformat(),
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/" + ("OnlineEventAttendanceMode" if online else "OfflineEventAttendanceMode"),
-            "location": ({"@type": "VirtualLocation", "url": f"{URL}#{ev['id']}"} if online
-                         else {"@type": "Place", "name": ev.get("lugar") or ev["modalidad"],
-                               "address": ev.get("direccion") or ev["modalidad"]}),
-            "image": ["https://boxergestion.com/" + ev["imagen"] if ev.get("imagen") else "https://boxergestion.com/og-image.png"],
-            "inLanguage": "es-AR",
-            "isAccessibleForFree": bool(ev.get("gratis", True)),
-            "organizer": {"@type": "Organization", "name": "Boxer Gestión", "url": "https://boxergestion.com/"},
-            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS",
-                       "availability": "https://schema.org/InStock", "url": f"{URL}#{ev['id']}",
-                       "validFrom": "2026-01-01T00:00:00-03:00"},
-            "audience": {"@type": "BusinessAudience", "audienceType": ev["para_quien"]},
-        }
-        if ev.get("oradores"):
-            item["performer"] = [{"@type": "Person", "name": o["nombre"]} for o in ev["oradores"]]
-        if ev.get("cupo"):
-            item["maximumAttendeeCapacity"] = int(ev["cupo"])
-        grafo.append(item)
+def ld(grafo):
     cuerpo = json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False, indent=2)
     return f'<script type="application/ld+json">\n{cuerpo}\n</script>'
 
 
-PARTES = {"AGENDA": agenda, "TARJETAS": tarjetas, "VACIO": vacio, "JSONLD": jsonld}
+def ld_evento(ev):
+    url = url_pagina(ev) if ev.get("pagina") else f"{SITIO}/webinars"
+    item = {
+        "@type": "Event",
+        "@id": f"{url}#evento",
+        "name": ev["titulo"],
+        "description": ev["bajada"],
+        "url": url,
+        "startDate": ev["_inicio"].isoformat(),
+        "endDate": ev["_fin"].isoformat(),
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/" + ("OnlineEventAttendanceMode" if online(ev) else "OfflineEventAttendanceMode"),
+        "location": ({"@type": "VirtualLocation", "url": url} if online(ev)
+                     else {"@type": "Place", "name": ev.get("lugar") or ev["modalidad"],
+                           "address": ev.get("direccion") or ev["modalidad"]}),
+        "image": [f"{SITIO}/{ev['imagen']}" if ev.get("imagen") else f"{SITIO}/og-image.png"],
+        "inLanguage": "es-AR",
+        "isAccessibleForFree": bool(ev.get("gratis", True)),
+        "organizer": {"@type": "Organization", "name": "Boxer Gestión", "url": f"{SITIO}/"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS", "url": url,
+                   "availability": "https://schema.org/" + ("SoldOut" if ev.get("completo") else "InStock"),
+                   "validFrom": "2026-01-01T00:00:00-03:00"},
+    }
+    if ev.get("para_quien"):
+        item["audience"] = {"@type": "BusinessAudience", "audienceType": ev["para_quien"]}
+    if ev.get("oradores"):
+        item["performer"] = [{"@type": "Person", "name": o["nombre"]} for o in ev["oradores"]]
+    return item
 
 
-def armar(txt: str, evs: list[dict]) -> str:
-    for parte, fn in PARTES.items():
-        patron = re.compile(rf"(<!-- EVENTOS:{parte}:INICIO[^>]*-->\n).*?(\n?<!-- EVENTOS:{parte}:FIN -->)", re.S)
+def ld_hub(prox):
+    grafo = [
+        {"@type": "WebPage", "@id": f"{SITIO}/webinars#webpage", "url": f"{SITIO}/webinars",
+         "name": "Webinars, workshops y cursos gratuitos de Boxer Gestión",
+         "description": "Webinars, workshops y cursos gratuitos y en vivo para casas de repuestos, talleres y lubricentros.",
+         "inLanguage": "es-AR", "isPartOf": {"@id": f"{SITIO}/#website"}, "about": {"@id": f"{SITIO}/#software"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Inicio", "item": f"{SITIO}/"},
+            {"@type": "ListItem", "position": 2, "name": "Webinars y cursos", "item": f"{SITIO}/webinars"}]},
+    ]
+    con_pagina = [ev for ev in prox if ev.get("pagina")]
+    if con_pagina:
+        grafo.append({"@type": "ItemList", "name": "Próximos webinars, workshops y cursos",
+                      "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": url_pagina(ev), "name": ev["titulo"]}
+                                          for i, ev in enumerate(con_pagina)]})
+    return ld(grafo)
+
+
+# ---------- listado (webinars.html) ----------
+
+def partes_hub(prox, pasados):
+    # En la agenda solo van los que tienen pagina propia (a donde llevar el clic).
+    prox = [ev for ev in prox if ev.get("pagina")]
+    agenda = ""
+    if prox:
+        agenda = ('  <div data-agenda="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:40px">\n'
+                  + "\n".join(tarjeta_proxima(ev) for ev in prox) + "\n  </div>")
+    ops = opciones_select(prox)
+    general = ""
+    if ops:
+        general = f'''<section id="anotarme" data-eventos-general="" style="max-width:1200px;margin:0 auto;padding:96px 40px 0">
+  <div data-reveal="" data-cardpad="" style="background:#FEF5E8;border-radius:28px;padding:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:48px;align-items:center;{REVEAL}">
+    <div data-ctr-m="">
+      <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;background:#FCE8CE;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">event</i>Inscripción rápida</div>
+      <h2 style="font-size:clamp(30px,3.4vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:18px 0 0;color:#18163D;text-wrap:pretty">¿Ya sabés a cuál querés ir? Anotate acá.</h2>
+      <p style="font-size:16px;line-height:1.6;color:#4A4770;margin:16px 0 0;text-wrap:pretty">Elegí la fecha en el formulario y te reservamos el lugar. Los workshops son en grupos chicos: los cupos se llenan rápido.</p>
+    </div>
+    {formulario(FORM_GENERAL, "Reservá tu lugar gratis", "Te reservamos el lugar. Antes de la fecha te mandamos el link para conectarte.", opciones=ops)}
+  </div>
+</section>'''
+    pas = ""
+    if pasados:
+        pas = ('  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:40px">\n'
+               + "\n".join(tarjeta_pasada(ev) for ev in pasados) + "\n  </div>")
+    return {"JSONLD": ld_hub(prox), "AGENDA": agenda, "VACIO": vacio(prox), "GENERAL": general, "PASADOS": pas}
+
+
+def reemplazar(txt, partes, archivo):
+    for parte, contenido in partes.items():
+        patron = re.compile(rf"(<!-- EVENTOS:{parte}:INICIO[^>]*-->\n).*?(<!-- EVENTOS:{parte}:FIN -->)", re.S)
         if not patron.search(txt):
-            sys.exit(f"webinars.html: no encuentro las marcas EVENTOS:{parte}")
-        contenido = fn(evs)
-        txt = patron.sub(lambda m: m.group(1) + contenido + ("\n" if contenido else "") + m.group(2).lstrip("\n"), txt)
+            sys.exit(f"{archivo}: no encuentro las marcas EVENTOS:{parte}")
+        txt = patron.sub(lambda m: m.group(1) + contenido + ("\n" if contenido else "") + m.group(2), txt)
     return txt
+
+
+# ---------- pagina de cada evento ----------
+
+def comunes(hub_txt):
+    """Head, estilos, menu y pie, tomados de webinars.html."""
+    def cortar(a, b):
+        i = hub_txt.index(a)
+        return hub_txt[i:hub_txt.index(b, i) + len(b)]
+    nav = cortar("<nav ", "</nav>").replace('<a href="#" ', '<a href="webinars.html" ')
+    pie = cortar("<footer", "</footer>").replace('<a href="#" ', '<a href="webinars.html" ')
+    return {"etiquetas": cortar("<!-- Google Analytics 4", '<script src="assets/meta-pixel.js"></script>'),
+            "estilo": cortar("<style>", "</style>"), "noscript": cortar("<!-- El diseno arranca", "</noscript>"),
+            "nav": nav, "pie": pie}
+
+
+def dato(icono, etiqueta, valor):
+    return (f'<div style="display:flex;gap:12px;align-items:flex-start"><i class="material-icons" style="font-size:20px;color:#3368B2;margin-top:2px">{icono}</i>'
+            f'<div><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89">{etiqueta}</div>'
+            f'<div style="font-size:15px;font-weight:600;color:#18163D;margin-top:2px">{valor}</div></div></div>')
+
+
+def pagina_evento(ev, prox, ahora, c):
+    pasado = ev["_fin"] <= ahora
+    tipo = tipo_txt(ev)
+    titulo_pag = f"{ev['titulo']} · {fecha_corta(ev)} | {tipo} gratis de Boxer Gestión"
+    desc = ev["bajada"] if len(ev["bajada"]) <= 158 else ev["bajada"][:155].rsplit(" ", 1)[0] + "…"
+    url = url_pagina(ev)
+    datos = [dato("event", "Fecha", e(fecha_larga(ev))), dato("schedule", "Horario", e(horario(ev))),
+             dato("timer", "Duración", e(duracion(ev))),
+             dato("laptop" if online(ev) else "place", "Modalidad", e(ev["modalidad"])),
+             dato("payments", "Costo", "Gratis" if ev.get("gratis", True) else e(str(ev.get("precio", ""))))]
+    if ev.get("cupo_texto"):
+        datos.append(dato("group", "Cupo", e(ev["cupo_texto"])))
+    destacados = ""
+    if ev.get("destacados"):
+        destacados = ('<div style="display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:14px;font-weight:600;color:#2E2C5C">'
+                      + "".join(f'<span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#17C671">check_circle</i>{e(d)}</span>' for d in ev["destacados"])
+                      + "</div>")
+    temario = "\n".join(
+        f'        <li style="display:flex;gap:12px;background:#fff;border:1px solid #ECECF1;border-radius:14px;padding:16px 18px"><i class="material-icons" style="font-size:22px;color:#E2881C;flex:none">check_circle</i><span>{e(t)}</span></li>'
+        for t in ev["temario"])
+    if ev.get("oradores"):
+        oradores = "\n".join(
+            f'''      <div style="display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px">
+        <span style="flex:none;width:56px;height:56px;border-radius:50%;background:#18163D;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px">{e(iniciales(o["nombre"]))}</span>
+        <div><div style="font-size:17px;font-weight:800;color:#18163D">{e(o["nombre"])}</div><div style="font-size:14px;font-weight:600;color:#B96B10;margin-top:2px">{e(o.get("rol", ""))}</div>{f'<p style="font-size:14px;line-height:1.55;color:#4A4770;margin:8px 0 0">{e(o["bio"])}</p>' if o.get("bio") else ""}</div>
+      </div>''' for o in ev["oradores"])
+    else:
+        oradores = '      <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:24px;font-size:15px;color:#4A4770">Equipo de Boxer Gestión (a confirmar).</div>'
+
+    exito = f"Te esperamos el {e(fecha_larga(ev).lower())} a las {hora(ev['_inicio'])} hs. Antes del {tipo.lower()} te mandamos el link para conectarte."
+    if ev.get("completo"):
+        bloque_abierto = f'''<div id="inscripcion" data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+      <i class="material-icons" style="font-size:40px;color:#E2881C">event_busy</i>
+      <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Cupo completo</div>
+      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Este grupo ya se llenó. Mirá las otras fechas y reservá tu lugar.</p>
+      <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver otras fechas</a>
+    </div>'''
+    else:
+        bloque_abierto = formulario(f"evento-{ev['id'].lower()}", "Reservá tu lugar gratis", exito, evento=ev)
+    bloque_pasado = f'''<div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+      <i class="material-icons" style="font-size:40px;color:#17C671">task_alt</i>
+      <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Este {tipo.lower()} ya se realizó</div>
+      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Gracias a todos los que participaron. Mirá las próximas fechas o sumate al grupo de la comunidad para enterarte del próximo.</p>
+      <a href="webinars.html" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">Ver próximas fechas</a>
+    </div>'''
+    otros = [o for o in prox if o is not ev and o.get("pagina")]
+    seccion_otros = ""
+    if otros:
+        seccion_otros = f'''
+<!-- OTRAS FECHAS -->
+<section style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
+  <div style="{KICKER}">También te puede interesar</div>
+  <h2 style="{H2}">Otros webinars y workshops que vienen</h2>
+  <div data-agenda="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:32px">
+{chr(10).join(tarjeta_proxima(o) for o in otros[:3])}
+  </div>
+</section>'''
+
+    grafo = [ld_evento(ev),
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": "Inicio", "item": f"{SITIO}/"},
+                 {"@type": "ListItem", "position": 2, "name": "Webinars y cursos", "item": f"{SITIO}/webinars"},
+                 {"@type": "ListItem", "position": 3, "name": ev["titulo"], "item": url}]}]
+
+    cta_celu = "" if ev.get("completo") else '<a href="#inscripcion" data-solo-celu="" data-evento-abierto="" style="display:none;align-items:center;justify-content:center;gap:8px;margin-top:22px;background:#E2881C;color:#18163D;font-weight:700;font-size:16px;padding:15px 22px;border-radius:999px" class="bxh3">Reservar mi lugar gratis<i class="material-icons" style="font-size:20px">arrow_downward</i></a>'
+
+    return f'''<!DOCTYPE html>
+{MARCA_GENERADO}
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+{c["etiquetas"]}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(titulo_pag)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Boxer Gestión">
+
+<meta property="og:site_name" content="Boxer Gestión">
+<meta property="og:title" content="{e(ev["titulo"])} · {e(fecha_corta(ev))}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{SITIO}/{ev.get("imagen") or "og-image.png"}">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(ev["titulo"])} · {e(fecha_corta(ev))}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{SITIO}/{ev.get("imagen") or "og-image.png"}">
+
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+{ld(grafo)}
+
+{c["estilo"]}
+
+{c["noscript"]}
+</head>
+<body>
+<div data-evento-cierra="{ev["_fin"].isoformat()}" style="min-height:100vh;overflow-x:clip">
+
+{c["nav"]}
+
+<!-- DETALLE -->
+<section style="max-width:1200px;margin:0 auto;padding:40px 40px 0">
+  <a href="webinars.html" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#3368B2"><i class="material-icons" style="font-size:18px">arrow_back</i>Todos los webinars y cursos</a>
+  <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px;margin-top:28px">
+    <div>
+      {f'<img src="{e(ev["imagen"])}" alt="{e(ev["titulo"])}" style="display:block;width:100%;border-radius:20px;margin-bottom:28px">' if ev.get("imagen") else ""}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;animation:bxFadeUp .6s ease-out both">{chips(ev)}</div>
+      <h1 style="font-size:clamp(34px,4.4vw,56px);font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:20px 0 0;color:#18163D;text-wrap:balance;animation:bxFadeUp .8s ease-out .1s both">{e(ev["titulo"])}</h1>
+      <p style="font-size:19px;line-height:1.55;color:#4A4770;margin:20px 0 0;text-wrap:pretty;animation:bxFadeUp .8s ease-out .2s both">{e(ev["bajada"])}</p>
+      {cta_celu}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:32px;padding:24px;background:#fff;border:1px solid #ECECF1;border-radius:20px;animation:bxFadeUp .8s ease-out .3s both">
+        {"".join(datos)}
+      </div>
+      {destacados}
+    </div>
+    <div data-evento-abierto=""{" hidden" if pasado else ""} style="display:contents">
+    {bloque_abierto}
+    </div>
+    <div data-evento-pasado=""{"" if pasado else " hidden"} style="display:contents">
+    {bloque_pasado}
+    </div>
+  </div>
+</section>
+
+<!-- TEMARIO -->
+<section style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
+  <div data-reveal="" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:48px;{REVEAL}">
+    <div>
+      <div style="{KICKER}">Qué vas a ver</div>
+      <h2 style="{H2}">Lo que te llevás de este {tipo.lower()}</h2>
+      <div style="{KICKER};margin-top:36px">Para quién es</div>
+      <p style="font-size:16px;line-height:1.6;color:#2E2C5C;margin:12px 0 0;text-wrap:pretty">{e(ev["para_quien"])}</p>
+    </div>
+    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;color:#2E2C5C">
+{temario}
+    </ul>
+  </div>
+</section>
+
+<!-- ORADORES -->
+<section style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
+  <div style="{KICKER}">Quiénes lo dictan</div>
+  <h2 style="{H2}">Te acompaña el equipo de Boxer</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:32px">
+{oradores}
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section style="max-width:1200px;margin:0 auto;padding:110px 40px 0">
+  <div style="{KICKER}">Cómo funciona</div>
+  <h2 style="{H2}">Anotarte te lleva un minuto.</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px">
+    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">edit_note</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">1. Completá el formulario</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Tus datos y los de tu negocio. Es gratis.</p></div>
+    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">mark_chat_read</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">2. Te llega el link</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Antes de la fecha te mandamos el link para conectarte y un recordatorio.</p></div>
+    <div style="background:#fff;border:1px solid #DCDBE3;border-radius:20px;padding:28px"><div style="width:44px;height:44px;border-radius:12px;background:#FEF5E8;display:grid;place-items:center"><i class="material-icons" style="color:#E2881C">videocam</i></div><div style="font-size:18px;font-weight:800;color:#18163D;margin-top:16px">3. Conectate y preguntá</div><p style="font-size:15px;line-height:1.55;color:#4A4770;margin:8px 0 0">Desde la compu o el celular, sin instalar nada. Hay espacio para tus preguntas.</p></div>
+  </div>
+</section>
+{seccion_otros}
+
+<!-- COMUNIDAD -->
+<section style="max-width:1200px;margin:0 auto;padding:96px 40px 0">
+  <div data-cardpad="" style="background:#18163D;color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px;align-items:center">
+    <div>
+      <h2 style="font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:pretty">Enterate primero de las próximas fechas.</h2>
+      <p style="font-size:15px;line-height:1.6;color:#BFBDDC;margin:14px 0 0;text-wrap:pretty">En el grupo de WhatsApp de la comunidad Boxer avisamos cada webinar y workshop nuevo antes que en ningún lado.</p>
+    </div>
+    <div style="justify-self:end" data-ctr-m="">
+      <a href="{COMUNIDAD}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:#17C671;color:#0B3D22;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh8"><i class="material-icons" style="font-size:20px">chat</i>Unirme al grupo</a>
+    </div>
+  </div>
+</section>
+
+{c["pie"]}
+
+</div>
+<script src="assets/boxer.js" defer></script>
+</body>
+</html>
+'''
+
+
+def bloque_sitemap(prox):
+    return "\n".join(f"  <url>\n    <loc>{url_pagina(ev)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+                     for ev in prox if ev.get("pagina"))
+
+
+# ---------- main ----------
+
+def leer(ruta):
+    p = os.path.join(RAIZ, ruta)
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as fh:
+        return fh.read()
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check", action="store_true", help="no escribe; sale con 1 si webinars.html no esta al dia")
+    ap.add_argument("--check", action="store_true", help="no escribe; sale con 1 si algo no esta al dia")
     ap.add_argument("--ahora", help="fecha/hora a usar como 'ahora' (ISO, para probar)")
     args = ap.parse_args()
-
     ahora = dt.datetime.fromisoformat(args.ahora) if args.ahora else dt.datetime.now(dt.timezone.utc)
-    eventos = cargar()
-    evs = vigentes(eventos, ahora)
-    with open(PAGINA, encoding="utf-8") as fh:
-        actual = fh.read()
-    nuevo = armar(actual, evs)
 
+    eventos = cargar()
+    prox, pasados = separar(eventos, ahora)
+    hub = leer(HUB)
+    salida: dict[str, str] = {}
+    salida[HUB] = reemplazar(hub, partes_hub(prox, pasados), HUB)
+    c = comunes(salida[HUB])
+    for ev in eventos:
+        if ev.get("pagina"):
+            archivo = f"{ev['pagina']}.html"
+            previo = leer(archivo)
+            if previo is not None and MARCA_GENERADO not in previo:
+                sys.exit(f"{archivo} ya existe y no lo genero este script: elegi otro 'pagina' para {ev['id']}")
+            salida[archivo] = pagina_evento(ev, prox, ahora, c)
+    salida[SITEMAP] = reemplazar(leer(SITEMAP), {"SITEMAP": bloque_sitemap(prox)}, SITEMAP)
+
+    # Paginas generadas que ya no tienen evento en el JSON.
+    huerfanas = [f for f in sorted(os.listdir(RAIZ)) if f.endswith(".html") and f not in salida
+                 and MARCA_GENERADO in (leer(f) or "")]
+
+    distintos = [f for f, txt in salida.items() if leer(f) != txt]
     if args.check:
-        if nuevo != actual:
-            print("webinars.html no esta al dia con data/eventos.json: correr python3 scripts/eventos.py")
+        problemas = [f"{f} no esta al dia con data/eventos.json" for f in distintos]
+        problemas += [f"{f} es una pagina de evento que ya no esta en data/eventos.json (borrarla o volver a sumar el evento)" for f in huerfanas]
+        if problemas:
+            print("; ".join(problemas) + ". Correr: python3 scripts/eventos.py")
             sys.exit(1)
-        print("webinars.html al dia")
+        print("Webinars y cursos al dia")
         return
-    if nuevo != actual:
-        with open(PAGINA, "w", encoding="utf-8") as fh:
-            fh.write(nuevo)
-    print(f"webinars.html: {len(evs)} evento(s) vigente(s) de {len(eventos)}")
-    for ev in evs:
-        print(f"  {ev['id']}  {ev['_inicio'].astimezone(ART):%d/%m %H:%M}  {ev['titulo']}"
-              + ("  [BORRADOR]" if ev.get("borrador") else ""))
+    for f in distintos:
+        with open(os.path.join(RAIZ, f), "w", encoding="utf-8") as fh:
+            fh.write(salida[f])
+    print(f"Proximos ({len(prox)}):")
+    for ev in prox:
+        print(f"  {ev['id']:<20} {local(ev['_inicio']):%d/%m %H:%M}  {ev.get('pagina', '-'):<28} {ev['titulo'][:50]}"
+              + ("  [COMPLETO]" if ev.get("completo") else "") + ("  [BORRADOR]" if ev.get("borrador") else ""))
+    print(f"Ya realizados ({len(pasados)}):")
+    for ev in pasados:
+        print(f"  {ev['id']:<20} {local(ev['_inicio']):%d/%m/%Y}  {ev['titulo'][:60]}")
+    print("Archivos actualizados: " + (", ".join(distintos) or "ninguno"))
+    for f in huerfanas:
+        print(f"OJO: {f} es una pagina de evento que ya no esta en data/eventos.json")
 
 
 if __name__ == "__main__":
