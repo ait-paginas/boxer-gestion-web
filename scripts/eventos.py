@@ -385,7 +385,27 @@ def tarjeta_proxima(ev):
     </a>'''
 
 
-def tarjeta_pasada(ev):
+def graba(ev):
+    """Los workshops no se graban (decision de Joana): no ofrecen grabacion."""
+    return ev.get("grabacion", ev["tipo"] != "workshop")
+
+
+def proximo_igual(ev, prox):
+    """El proximo evento del mismo tipo con pagina y lugar (para 'anotate al proximo')."""
+    return next((o for o in prox if o["tipo"] == ev["tipo"] and o.get("pagina")
+                 and o is not ev and o.get("_abiertas")), None)
+
+
+def boton_proximo(ev, prox):
+    sig = proximo_igual(ev, prox)
+    href = f'{sig["pagina"]}.html' if sig else "webinars.html#agenda"
+    texto = f"Anotate al próximo {tipo_txt(ev).lower()}" if sig else "Ver las próximas fechas"
+    return (f'<a href="{href}" class="bxh3" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;'
+            f'background:#E2881C;color:#18163D;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px">'
+            f'<i class="material-icons" style="font-size:18px">event</i>{e(texto)}</a>')
+
+
+def tarjeta_pasada(ev, prox=()):
     oradores = " y ".join(o["nombre"] for o in ev.get("oradores", []))
     linea_or = f'<div style="font-size:13px;color:#6B6A89;margin-top:10px">Con {e(oradores)}</div>' if oradores else ""
     borrador = chip("Borrador: Textos a confirmar", "#fff", "#C4183C") if ev.get("borrador") else ""
@@ -397,7 +417,7 @@ def tarjeta_pasada(ev):
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">{e(ev["titulo"])}</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">{e(ev["bajada"])}</div>
         {linea_or}
-        {boton_grabacion(ev)}
+        {boton_grabacion(ev) if graba(ev) else boton_proximo(ev, prox)}
       </div>
     </div>'''
 
@@ -517,7 +537,7 @@ def partes_hub(prox, pasados):
     pas = ""
     if pasados:
         pas = ('  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:40px">\n'
-               + "\n".join(tarjeta_pasada(ev) for ev in pasados) + "\n  </div>\n" + dialogo_grabacion())
+               + "\n".join(tarjeta_pasada(ev, prox) for ev in pasados) + "\n  </div>\n" + dialogo_grabacion())
     return {"JSONLD": ld_hub(prox), "AGENDA": agenda, "VACIO": vacio(prox), "GENERAL": general, "PASADOS": pas}
 
 
@@ -601,6 +621,15 @@ def pagina_evento(ev, prox, ahora, c):
         <div><div style="font-size:16px;font-weight:800;color:#0B3D22">Este {tipo.lower()} ya se realizó</div><div style="font-size:14px;line-height:1.5;color:#0B3D22;margin-top:4px">¿Te lo perdiste? Dejanos tus datos y te compartimos la grabación. También podés <a href="webinars.html" style="color:#0E6B45;font-weight:700;text-decoration:underline">ver las próximas fechas</a>.</div></div>
       </div>
       {formulario_grabacion(f"grabacion-{ev['id'].lower()}", evento=ev)}
+    </div>'''
+    if not graba(ev):
+        sig = proximo_igual(ev, prox)
+        href = f'{sig["pagina"]}.html' if sig else "webinars.html"
+        bloque_pasado = f'''<div data-formcard="" style="background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;justify-self:end;align-self:start;text-align:center;box-shadow:0 0.46875rem 2.1875rem rgba(90,97,105,.10),0 0.9375rem 1.40625rem rgba(90,97,105,.10)">
+      <i class="material-icons" style="font-size:40px;color:#17C671">task_alt</i>
+      <div style="font-size:22px;font-weight:800;color:#18163D;margin-top:10px">Este {tipo.lower()} ya se realizó</div>
+      <p style="font-size:15px;line-height:1.55;color:#4A4770;margin:10px 0 0">Los {tipo.lower()}s son en vivo y en grupos chicos, por eso no se graban. ¿Te lo perdiste? Anotate a la próxima fecha.</p>
+      <a href="{href}" style="display:inline-flex;margin-top:20px;background:#E2881C;color:#18163D;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px" class="bxh3">{"Anotarme al próximo " + tipo.lower() if sig else "Ver próximas fechas"}</a>
     </div>'''
     bonus = ""
     if ev.get("bonus"):

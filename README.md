@@ -210,6 +210,10 @@ y muestra "Cupo completo".
   le llega la grabación por WhatsApp y el que no es cliente va a Yamila. Se mide
   en GA4 (`pedido_grabacion`) y en Meta (`PedidoGrabacion`); no es conversión
   de Google Ads. Sin JS, el botón abre WhatsApp con el mensaje armado.
+  Los **workshops no se graban**: en su lugar muestran "Anotate al próximo
+  workshop" (lleva a la página del próximo con lugar) y su página, cuando
+  termina, invita a la próxima fecha. Se puede forzar con `"grabacion": true`
+  o `false` en el evento.
 
 - `"borrador": true` muestra una etiqueta roja y **frena la publicación** en
   `chequear.py` hasta que Joana confirme los textos.
