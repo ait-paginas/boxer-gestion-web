@@ -3,7 +3,7 @@
   "eventos": [
     {
       "id": "WEB-1712",
-      "borrador": true,
+      "borrador": false,
       "pagina": "webinar-ia-avanzada-claude",
       "tipo": "webinar",
       "titulo": "Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude",
@@ -32,7 +32,7 @@
     },
     {
       "id": "WS-IA",
-      "borrador": true,
+      "borrador": false,
       "pagina": "workshop-ia-casas-de-repuestos",
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
@@ -78,7 +78,7 @@
     },
     {
       "id": "WEB-2812",
-      "borrador": true,
+      "borrador": false,
       "pagina": "webinar-cuenta-corriente-ia",
       "tipo": "webinar",
       "titulo": "¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA",
@@ -109,7 +109,7 @@
     },
     {
       "id": "WS-1512",
-      "borrador": true,
+      "borrador": false,
       "tipo": "workshop",
       "titulo": "Workshop IA para Casas de Repuestos",
       "bajada": "El primer grupo del workshop en donde aprendimos cada función de Claude y el uso que se le puede dar en una casa de repuestos.",
@@ -132,7 +132,7 @@
     },
     {
       "id": "WEB-1012",
-      "borrador": true,
+      "borrador": false,
       "tipo": "webinar",
       "titulo": "Marketing con IA para casas de repuestos",
       "bajada": "Cómo usar la inteligencia artificial para tener las redes del negocio activas, con ideas de publicaciones, textos de promos y un calendario de contenido semanal.",
@@ -150,7 +150,7 @@
     },
     {
       "id": "WEB-2210",
-      "borrador": true,
+      "borrador": false,
       "tipo": "webinar",
       "titulo": "Ordená tu stock de repuestos",
       "bajada": "Cómo hacer un control de stock: Por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.",
@@ -168,7 +168,7 @@
     },
     {
       "id": "CURSO-CLAUDE-BASICO",
-      "borrador": true,
+      "borrador": false,
       "tipo": "curso",
       "titulo": "Curso de Claude nivel básico para casas de repuestos",
       "bajada": "Tres clases en vivo para dar los primeros pasos con Claude y aplicarlo en los procesos de una casa de repuestos.",

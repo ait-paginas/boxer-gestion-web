@@ -164,7 +164,7 @@ form{margin:0}
 .bxfila:hover{background:#F9F9F9}
 [data-bxform] button[disabled],[data-bxevento] button[disabled]{opacity:.65;cursor:progress}
 [hidden]{display:none !important}
-@media (max-width: 900px){ [data-agenda]{grid-template-columns:1fr !important} [data-solo-celu]:not([hidden]){display:flex !important} }
+@media (max-width: 900px){ [data-agenda]{grid-template-columns:1fr !important} [data-solo-celu]:not([hidden]){display:flex !important} [data-hero-checks]{justify-content:center} [data-hero-oscar] img{height:300px !important} [data-hero-oscar] span{width:240px !important;height:240px !important;margin:-120px 0 0 -120px !important} }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   [data-reveal]{opacity:1 !important;transform:none !important}
@@ -212,14 +212,20 @@ form{margin:0}
 </nav>
 
 <!-- HEADER -->
-<section data-screen-label="Webinars header" style="max-width:900px;margin:0 auto;padding:88px 40px 0;text-align:center">
+<section data-screen-label="Webinars header" style="max-width:1200px;margin:0 auto;padding:64px 40px 0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:center">
+  <div data-ctr-m="">
   <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B96B10;background:#FCE8CE;padding:6px 12px;border-radius:999px;animation:bxFadeUp .6s ease-out both"><i class="material-icons" style="font-size:16px">school</i>Webinars y cursos · Gratis y en vivo</div>
   <h1 style="font-size:clamp(40px,5vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.025em;margin:22px 0 0;color:#18163D;text-wrap:balance;animation:bxFadeUp .8s ease-out .1s both">Capacitate gratis para hacer crecer <span style="color:#E2881C">tu negocio.</span></h1>
-  <p style="font-size:19px;line-height:1.55;color:#4A4770;max-width:660px;margin:24px auto 0;animation:bxFadeUp .8s ease-out .3s both;text-wrap:pretty">Webinars, workshops y cursos en vivo del equipo de Boxer para casas de repuestos, talleres y lubricentros. Inteligencia artificial, marketing y gestión, con ejemplos reales del rubro. Elegí el que te sirve y anotate.</p>
-  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin-top:28px;font-size:14px;font-weight:600;color:#2E2C5C;animation:bxFadeUp .8s ease-out .45s both">
+  <p style="font-size:19px;line-height:1.55;color:#4A4770;max-width:620px;margin:24px 0 0;animation:bxFadeUp .8s ease-out .3s both;text-wrap:pretty">Webinars, workshops y cursos en vivo del equipo de Boxer para casas de repuestos, talleres y lubricentros. Inteligencia artificial, marketing y gestión, con ejemplos reales del rubro. Elegí el que te sirve y anotate.</p>
+  <div data-hero-checks="" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:28px;font-size:14px;font-weight:600;color:#2E2C5C;animation:bxFadeUp .8s ease-out .45s both">
     <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#17C671">check_circle</i>100 % gratis</span>
     <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#17C671">check_circle</i>En vivo y online</span>
     <span style="display:inline-flex;align-items:center;gap:6px"><i class="material-icons" style="font-size:18px;color:#17C671">check_circle</i>Espacio para preguntas</span>
+  </div>
+  </div>
+  <div data-hero-oscar="" style="position:relative;display:flex;justify-content:center;animation:bxFadeUp .9s ease-out .2s both">
+    <span aria-hidden="true" style="position:absolute;left:50%;top:54%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:#FCE8CE"></span>
+    <img src="assets/oscar-webinars.webp" alt="Oscar, la mascota de Boxer, mirando un curso en una tablet" width="465" height="1000" decoding="async" fetchpriority="high" style="position:relative;display:block;width:auto;height:min(520px,60vw);max-width:100%">
   </div>
 </section>
 
@@ -242,7 +248,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        
         <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Para quienes ya usan Claude y quieren sacarle más provecho: Ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
@@ -267,7 +273,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        
         <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">Workshop IA para Casas de Repuestos</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Un workshop en grupos chicos en donde vas a aprender cada función de Claude y el uso que podés darle en tu casa de repuestos.</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
@@ -292,7 +298,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="display:flex;flex-direction:column;flex:1;padding:22px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        
         <div style="font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-wrap:pretty">¿Quién te debe y a quién cobrarle primero? La cuenta corriente con IA</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px;flex:1">Ordená la cuenta corriente de tus clientes con IA: Sabé quién te debe, cuánto y desde cuándo, y a quién conviene cobrarle primero.</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;font-weight:600;color:#2E2C5C;margin-top:16px">
@@ -418,7 +424,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="padding:20px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span></div>
         <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">Jueves 10 de diciembre de 2026</div>
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Marketing con IA para casas de repuestos</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo usar la inteligencia artificial para tener las redes del negocio activas, con ideas de publicaciones, textos de promos y un calendario de contenido semanal.</div>
@@ -439,7 +445,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="padding:20px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span></div>
         <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">Jueves 22 de octubre de 2026</div>
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Ordená tu stock de repuestos</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Cómo hacer un control de stock: Por dónde empezar, cómo hacerlo sin frenar las ventas del mostrador y cómo mantenerlo al día con un proceso digital.</div>
@@ -460,7 +466,7 @@ form{margin:0}
         <span style="position:absolute;left:24px;top:18px;font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85">Boxer Gestión</span>
       </div>
       <div style="padding:20px 24px 24px">
-        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#C4183C;padding:6px 12px;border-radius:999px">Borrador: Textos a confirmar</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0B3D22;background:#E1F7EC;padding:6px 12px;border-radius:999px"><i class="material-icons" style="font-size:16px">check</i>Realizado</span></div>
         <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6A89;margin-top:14px">10, 12 y 14 de agosto de 2026</div>
         <div style="font-size:18px;font-weight:800;line-height:1.25;color:#18163D;margin-top:6px;text-wrap:pretty">Curso de Claude nivel básico para casas de repuestos</div>
         <div style="font-size:14px;line-height:1.5;color:#4A4770;margin-top:8px">Tres clases en vivo para dar los primeros pasos con Claude y aplicarlo en los procesos de una casa de repuestos.</div>
