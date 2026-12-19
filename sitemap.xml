@@ -27,11 +27,6 @@
   </url>
 <!-- EVENTOS:SITEMAP:INICIO (lo genera scripts/eventos.py desde data/eventos.json: no editar a mano) -->
   <url>
-    <loc>https://boxergestion.com/webinar-ia-avanzada-claude</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://boxergestion.com/workshop-ia-casas-de-repuestos</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
