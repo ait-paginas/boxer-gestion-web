@@ -94,7 +94,10 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    se pega igual en las páginas nuevas.
 7. **El guardado de UTM en `sessionStorage` dentro de `assets/boxer.js`.** Es lo
    que hace que un lead que entró por un anuncio a la home y completó el
-   formulario en Planes llegue con su canal.
+   formulario en Planes llegue con su canal. Desde 2026-12 también guarda, en la
+   primera página de la visita sin UTM, de dónde vino (`referrer`: Google
+   orgánico, ChatGPT, etc.) y dónde entró (`aterrizaje`). n8n los guarda en los
+   campos "Origen web (referrer)" y "Página de entrada (landing)" del prospecto.
 8. **El `<noscript>` que fuerza las secciones visibles.** Sin él, si el JS no
    carga, la página queda en blanco.
 

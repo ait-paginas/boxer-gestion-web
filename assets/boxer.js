@@ -193,11 +193,22 @@
       try { sessionStorage.setItem(CLAVE, JSON.stringify(deLaUrl)); } catch (e) { /* modo privado */ }
       return deLaUrl;
     }
-    try {
-      return JSON.parse(sessionStorage.getItem(CLAVE) || '{}');
-    } catch (e) {
-      return {};
-    }
+    var guardado = null;
+    try { guardado = JSON.parse(sessionStorage.getItem(CLAVE) || 'null'); } catch (e) { /* nada */ }
+    if (guardado) return guardado;
+
+    // Primera pagina de la visita y sin UTM (Google organico, un asistente de
+    // IA, un link o directo): se guarda de donde vino y donde entro, para que
+    // un formulario en otra pagina no informe boxergestion.com como origen.
+    // Si el referrer es de este mismo sitio no es la primera pagina (pestana
+    // nueva o sin sessionStorage): no se guarda nada y vale lo de siempre.
+    var ref = document.referrer || '';
+    var interno = false;
+    try { interno = !!ref && new URL(ref).host === window.location.host; } catch (e) { /* nada */ }
+    if (interno) return {};
+    var primera = { aterrizaje: window.location.pathname, referrer_inicial: ref };
+    try { sessionStorage.setItem(CLAVE, JSON.stringify(primera)); } catch (e) { /* modo privado */ }
+    return primera;
   }
 
   /* ---------- formularios -> n8n ---------- */
@@ -215,7 +226,9 @@
     }
     if (form.elements.pagina) form.elements.pagina.value = window.location.pathname;
     if (form.elements.referrer) {
-      form.elements.referrer.value = datos.referrer_inicial || document.referrer || '';
+      // referrer_inicial vacio = entro directo: no usar el de la pagina anterior.
+      form.elements.referrer.value = ('referrer_inicial' in datos)
+        ? datos.referrer_inicial : (document.referrer || '');
     }
     CLICK_IDS.forEach(function (k) {
       var campo = form.elements[k];
