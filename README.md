@@ -18,6 +18,8 @@ repo del agente (`joanavillarreal/agente-ga-web`); el historial anterior está a
 | `modulos.html` | Módulos | `/modulos` |
 | `planes.html` | Planes y comparativa de 21 filas (schema `FAQPage`) | `/planes` |
 | `comunidad.html` | Comunidad + formulario del **curso de IA** | `/comunidad` |
+| `webinars.html` | **Webinars y cursos**: próximas fechas, formulario general y eventos ya realizados. Sale de `data/eventos.json` (ver "Sumar un webinar, workshop o curso") | `/webinars` |
+| `webinar-*.html`, `workshop-*.html` | **Página propia de cada evento** (la que se pauta). Generadas por `scripts/eventos.py`: no editar a mano | `/<nombre>` |
 | `asesoria.html` | Landing de la campaña de Demand Gen. `noindex`, sin menú | `/asesoria` |
 | `sistema-gestion-casas-de-repuestos.html` | **Landing de Google Ads.** 8 módulos con video, preguntas frecuentes, título según `?tema=` | `/sistema-gestion-casas-de-repuestos` |
 | `cerac-locro-2026.html` | Landing de evento vieja. No se tocó | `/cerac-locro-2026` |
@@ -60,6 +62,8 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    - demos (home, módulos, planes, asesoría): `boxer-home-2026`
    - curso de IA (comunidad): `boxer-clases-ia-2026`
    - landing de Ads: `boxer-landing-casas-de-repuestos-2026`
+   - webinars y cursos: `boxer-eventos-2026`
+   - pedidos de grabación (webinars y cursos ya dados): `boxer-grabaciones-2026`
 
    Son públicos (cualquiera los ve en el código de la página), no son secretos,
    pero n8n descarta lo que no llegue con el valor exacto.
@@ -67,7 +71,8 @@ se entere**. Ante la duda, preguntarle a Joana antes.
    `utm_*`, `gclid`, `formulario`, etc.) y los campos ocultos. n8n los lee por
    nombre. `tipo`/`tipo_negocio` y `tel`/`telefono` van duplicados a propósito.
 3. **Las URLs de los webhooks** de n8n (`.../webhook/home-boxer`,
-   `clases-ia-boxer`, `landing-alta-intencion`, `boxer-cerac`).
+   `clases-ia-boxer`, `landing-alta-intencion`, `boxer-cerac`,
+   `inscripcion-eventos`, `pedido-grabacion`).
 4. **Los `value` del select de tipo de negocio.** Lo que se ve se puede cambiar;
    el `value` no: n8n lo busca por texto exacto para asignar el rubro en Bitrix,
    y si no coincide lo manda a "A definir" sin avisar (ya pasó: 21/09 al 01/10).
@@ -166,6 +171,59 @@ deploy contexts**:
 
 El proyecto de Netlify se llama `boxergestionsoftware`: la vista previa de una
 rama queda en `https://<rama>--boxergestionsoftware.netlify.app`.
+
+## Sumar un webinar, workshop o curso
+
+Todo sale de **`data/eventos.json`**: sumar un evento es copiar un bloque y
+cambiar los datos (título, `tipo` webinar/workshop/curso/charla, `inicio` con
+hora de Argentina `-03:00`, `duracion_min`, modalidad, bajada, temario, para
+quién es, oradores con `rol` y `bio` opcional, `cupo_texto`, `destacados` e
+`imagen` opcionales). El `id` es el código del "Catálogo de webinars (n8n)"
+(`WEB-DDMM`, workshops `WS-DDMM`): llega a n8n como `evento_id`. Después se
+corre `python3 scripts/eventos.py`, que arma:
+
+- **`webinars.html`** (el listado): próximas fechas (cada tarjeta lleva a la
+  página del evento), un formulario general con un select para elegir la fecha,
+  los "Ya realizados" y los datos estructurados. Solo se generan las partes
+  entre marcas `EVENTOS:*`; el resto se edita a mano.
+- **Una página por evento** con `"pagina": "<nombre>"` → `<nombre>.html`,
+  publicada en `boxergestion.com/<nombre>`: **es la URL que se pauta**. Detalle,
+  temario, oradores, su formulario y datos `Event`. Se genera entera (lleva la
+  marca `GENERADO`): no editarla a mano, cambiar el JSON.
+- El bloque `EVENTOS:SITEMAP` de `sitemap.xml`.
+
+Cuando un evento termina pasa solo a "Ya realizados" y su página muestra "ya se
+realizó" en lugar del formulario (también en el navegador, sin volver a correr
+el script). Los que no tienen `pagina` (por ejemplo, eventos viejos) solo
+aparecen en "Ya realizados". `"completo": true` lo saca del formulario general
+y muestra "Cupo completo".
+
+- **Varias fechas, una sola página** (como el workshop): en lugar de `inicio`,
+  `"sesiones": [{"id": "WS-2212", "inicio": "..."}, ...]`. La página y su
+  formulario dejan elegir la fecha, y a n8n llega el `id` de la fecha elegida.
+  Cada fecha desaparece del selector cuando termina.
+- **Ya realizados:** cada tarjeta tiene "Solicitar grabación", que abre un
+  formulario (nombre, WhatsApp, email, negocio, tipo y "¿Ya usás Boxer?") y lo
+  manda al webhook `pedido-grabacion` (token `boxer-grabaciones-2026`,
+  `formulario` = `grabacion-general`). La página de cada evento, cuando
+  termina, muestra el mismo formulario (`grabacion-<id>`). En n8n, al cliente
+  le llega la grabación por WhatsApp y el que no es cliente va a Yamila. Se mide
+  en GA4 (`pedido_grabacion`) y en Meta (`PedidoGrabacion`); no es conversión
+  de Google Ads. Sin JS, el botón abre WhatsApp con el mensaje armado.
+  Los **workshops no se graban**: en su lugar muestran "Anotate al próximo
+  workshop" (lleva a la página del próximo con lugar) y su página, cuando
+  termina, invita a la próxima fecha. Se puede forzar con `"grabacion": true`
+  o `false` en el evento.
+
+- `"borrador": true` muestra una etiqueta roja y **frena la publicación** en
+  `chequear.py` hasta que Joana confirme los textos.
+- `chequear.py` también frena si lo generado no está al día con el JSON.
+- Las inscripciones van al webhook `inscripcion-eventos` con el token
+  `boxer-eventos-2026`; `formulario` = `evento-<id>` en la página de cada
+  evento y `eventos-general` en el listado. No cuentan como lead de demo:
+  disparan la conversión `BOXER_CONVERSION_INSCRIPCION` de
+  `assets/google-ads.js` (mientras diga `PENDIENTE` no se dispara) y el evento
+  de Meta `InscripcionEvento`.
 
 ## Sumar una página nueva
 

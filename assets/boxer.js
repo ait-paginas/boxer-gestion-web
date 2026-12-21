@@ -327,6 +327,207 @@
     });
   }
 
+  /* ---------- webinars y cursos (webinars.html y la pagina de cada evento) ---------- */
+  /* Todo viene escrito en el HTML por scripts/eventos.py. Aca solo se corrige
+   * lo que haya terminado desde la ultima vez que se armaron las paginas:
+   *  - listado: se ocultan las tarjetas y se sacan del select los eventos que
+   *    ya terminaron; si no queda ninguno, aparece el aviso con el link a la
+   *    comunidad y se oculta el formulario general;
+   *  - pagina de un evento: si ya termino, se cambia el formulario por el
+   *    aviso de "ya se realizo".
+   */
+  function yaTermino(iso) {
+    var fin = Date.parse(iso);
+    return !!fin && fin <= Date.now();
+  }
+
+  function eventosVigentes() {
+    var pagina = $('[data-evento-cierra]');
+    if (pagina && yaTermino(pagina.dataset.eventoCierra)) {
+      $$('[data-evento-abierto]').forEach(function (el) { el.hidden = true; });
+      $$('[data-evento-pasado]').forEach(function (el) { el.hidden = false; });
+    }
+
+    var tarjetas = $$('a[data-evento-fin]');
+    tarjetas.forEach(function (el) { if (yaTermino(el.dataset.eventoFin)) el.hidden = true; });
+    $$('option[data-evento-fin]').forEach(function (op) {
+      if (yaTermino(op.dataset.eventoFin)) op.remove();
+    });
+    $$('optgroup').forEach(function (g) { if (!g.children.length) g.remove(); });
+
+    var general = $('[data-eventos-general]');
+    if (general && !$$('option[data-evento-fin]', general).length) general.hidden = true;
+    var vacio = $('[data-eventos-vacio]');
+    if (vacio && tarjetas.length) {
+      vacio.hidden = tarjetas.some(function (el) { return !el.hidden; });
+    }
+  }
+
+  /* Formularios de inscripcion y de pedido de grabacion (data-bxevento). Van a
+   * webhooks propios de n8n (inscripcion-eventos / pedido-grabacion), separados
+   * de los de demo: no tocan data-bxform, no cuentan como Lead ni disparan la
+   * conversion de demo. data-medicion="grabacion" marca el pedido de grabacion,
+   * que se mide aparte. Reusan la atribucion de arriba (utm_*, gclid,
+   * aterrizaje) con llenarAtribucion().
+   */
+  function inscripciones() {
+    $$('[data-bxevento]').forEach(function (form) {
+      var exito = $('[data-si="enviado"]', form);
+      var pedido = $('[data-si="noEnviado"]', form);
+      var cajaError = $('[data-si="hayError"]', form);
+      var error = $('[data-error]', form);
+      var boton = $('button[type="submit"]', form);
+      var textoBoton = boton ? boton.innerHTML : '';
+
+      mostrar(exito, false);
+      mostrar(pedido, true);
+      mostrar(cajaError, false);
+      llenarAtribucion(form);
+
+      function fallar(msg) {
+        if (error) error.textContent = msg;
+        mostrar(cajaError, true);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        mostrar(cajaError, false);
+
+        // Formulario general del listado: el evento sale del select.
+        var elegido = form.elements.evento_id;
+        if (elegido && elegido.tagName === 'SELECT') {
+          var op = elegido.options[elegido.selectedIndex];
+          var d = (op && op.value) ? op.dataset : {};
+          form.elements.evento_titulo.value = d.titulo || '';
+          form.elements.evento_fecha.value = d.fecha || '';
+          form.elements.evento_tipo.value = d.tipo || '';
+        }
+
+        var datos = {};
+        UTMS.concat(CLICK_IDS, ['token', 'formulario', 'pagina', 'referrer', 'aterrizaje',
+                                'evento_id', 'evento_titulo', 'evento_fecha', 'evento_tipo',
+                                'nombre', 'tel', 'email', 'negocio', 'tipo', 'cliente'])
+          .forEach(function (k) {
+            var campo = form.elements[k];
+            if (campo) datos[k] = (campo.value || '').trim();
+          });
+        // Duplicados a proposito, igual que en los formularios de demo.
+        datos.telefono = datos.tel;
+        datos.tipo_negocio = datos.tipo;
+        if (form.elements.cliente) {
+          datos.es_cliente_boxer = datos.cliente;
+          delete datos.cliente;
+        }
+        var esGrabacion = form.dataset.medicion === 'grabacion';
+
+        if (!datos.evento_id) { fallar('Elegí a qué fecha te querés anotar.'); return; }
+        var falta = ['nombre', 'tel', 'email', 'negocio', 'tipo']
+          .concat(form.elements.cliente ? ['es_cliente_boxer'] : [])
+          .some(function (k) { return !datos[k]; });
+        if (falta) { fallar('Completá todos los campos para anotarte.'); return; }
+        if (datos.tel.replace(/\D/g, '').length < 8) {
+          fallar('Revisá el WhatsApp: falta el código de área.');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) {
+          fallar('Revisá el email: parece que le falta algo.');
+          return;
+        }
+
+        if (boton) { boton.disabled = true; boton.innerHTML = 'Enviando…'; }
+
+        fetch(form.dataset.webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        }).then(function (res) {
+          if (!res.ok) throw new Error('estado ' + res.status);
+          mostrar(pedido, false);
+          mostrar(exito, true);
+          if (esGrabacion) {
+            // Pedido de grabacion: no es inscripcion ni conversion de Ads.
+            if (window.dataLayer) {
+              window.dataLayer.push({ event: 'pedido_grabacion', formulario: datos.formulario,
+                                      evento_id: datos.evento_id,
+                                      es_cliente_boxer: datos.es_cliente_boxer });
+            }
+            if (window.fbq) {
+              window.fbq('trackCustom', 'PedidoGrabacion', {
+                evento_id: datos.evento_id, content_name: datos.evento_titulo,
+                es_cliente_boxer: datos.es_cliente_boxer
+              });
+            }
+            return;
+          }
+          if (window.dataLayer) {
+            window.dataLayer.push({
+              event: 'inscripcion_evento', formulario: datos.formulario,
+              evento_id: datos.evento_id
+            });
+          }
+          // Conversion de Google Ads "Inscripcion a webinar" (assets/google-ads.js).
+          // Mientras la accion no exista queda en PENDIENTE y no se dispara nada.
+          var conv = window.BOXER_CONVERSION_INSCRIPCION;
+          if (window.gtag && conv && conv.indexOf('PENDIENTE') === -1) {
+            window.gtag('event', 'conversion', { send_to: conv });
+          }
+          // Pixel de Meta: evento propio, separado del curso de IA de Comunidad.
+          if (window.fbq) {
+            window.fbq('trackCustom', 'InscripcionEvento', {
+              evento_id: datos.evento_id, evento_tipo: datos.evento_tipo,
+              content_name: datos.evento_titulo
+            });
+          }
+        }).catch(function () {
+          fallar(esGrabacion
+            ? 'No pudimos enviar el pedido. Probá de nuevo o escribinos por WhatsApp.'
+            : 'No pudimos enviar la inscripción. Probá de nuevo o escribinos por WhatsApp.');
+        }).then(function () {
+          if (boton) { boton.disabled = false; boton.innerHTML = textoBoton; }
+        });
+      });
+
+      var reset = $('[data-accion="reset"]', form);
+      if (reset) {
+        reset.addEventListener('click', function () {
+          form.reset();
+          llenarAtribucion(form);
+          mostrar(exito, false);
+          mostrar(pedido, true);
+          mostrar(cajaError, false);
+        });
+      }
+    });
+  }
+
+  /* "Solicitar grabacion" de los eventos ya realizados (listado): abre el
+   * dialogo con el formulario de pedido de grabacion para ese evento. Sin JS
+   * o sin soporte de <dialog>, el link abre WhatsApp con el mensaje armado. */
+  function pedidosGrabacion() {
+    var dialogo = $('[data-grabacion-dialog]');
+    if (!dialogo || typeof dialogo.showModal !== 'function') return;
+    var form = $('form', dialogo);
+    $$('[data-abrir-grabacion]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var reset = $('[data-accion="reset"]', form);
+        if (reset) reset.click();  // vuelve el formulario a cero (y la atribucion)
+        form.elements.evento_id.value = a.dataset.id || '';
+        form.elements.evento_titulo.value = a.dataset.titulo || '';
+        form.elements.evento_fecha.value = a.dataset.fecha || '';
+        form.elements.evento_tipo.value = a.dataset.tipo || '';
+        var que = $('[data-grabacion-evento]', form);
+        if (que) que.textContent = (a.dataset.tipoTxt || '') + ' «' + (a.dataset.titulo || '') + '»';
+        dialogo.showModal();
+      });
+    });
+    $$('[data-cerrar-dialogo]', dialogo).forEach(function (b) {
+      b.addEventListener('click', function () { dialogo.close(); });
+    });
+    // Clic en el fondo oscuro: cierra.
+    dialogo.addEventListener('click', function (e) { if (e.target === dialogo) dialogo.close(); });
+  }
+
   /* ---------- demo de Boxer + Claude ---------- */
   function chat() {
     var feed = $('[data-chat-feed]');
@@ -459,6 +660,9 @@
     carruseles();
     faq();
     formularios();
+    eventosVigentes();
+    inscripciones();
+    pedidosGrabacion();
     chat();
   }
 
