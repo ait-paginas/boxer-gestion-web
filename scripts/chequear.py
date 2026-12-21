@@ -43,10 +43,8 @@ TOKENS = {"boxer-home-2026", "boxer-clases-ia-2026", "boxer-landing-casas-de-rep
           "boxer-eventos-2026", "boxer-grabaciones-2026"}
 # Webhooks que la web ya usa pero que todavia no se confirmo que existan en n8n.
 # Avisan en cada chequeo. Sacarlos de aca cuando el flujo este activo y probado.
-WEBHOOKS_PENDIENTES = {
-    "https://diegooabanto.app.n8n.cloud/webhook/inscripcion-eventos",
-    "https://diegooabanto.app.n8n.cloud/webhook/pedido-grabacion",
-}
+# (inscripcion-eventos y pedido-grabacion se confirmaron activos el 21/12/2026.)
+WEBHOOKS_PENDIENTES: set[str] = set()
 GOOGLE_ADS_ID = "AW-432396317"
 META_PIXEL_ID = "1084727415780829"
 # Paginas viejas que no siguen el estandar actual: solo se chequea que no cambien.
