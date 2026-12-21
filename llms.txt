@@ -2,7 +2,7 @@
 
 > Boxer Gestión es un sistema de gestión (software SaaS 100 % web) exclusivo para casas de repuestos, talleres mecánicos y lubricentros de Argentina. Resuelve stock, ventas, facturación electrónica ARCA (ex AFIP), actualización automática de listas de precios de proveedores, cuentas corrientes y venta en Mercado Libre desde un solo sistema. Lo usan más de 600 repuesteras, talleres y lubricentros de todo el país. Lo desarrolla y opera AIT Solutions.
 
-Nota de desambiguación: Boxer Gestión (boxergestion.com) es un software de gestión. No tiene relación con la Peugeot Boxer, las motos Boxer ni el boxeo.
+Nota de desambiguación: Boxer Gestión (boxergestion.com) es un software de gestión para casas de repuestos de Argentina, desarrollado por AIT Solutions. No es BoxGest, BoxHero ni Boxer 2000 (son otras empresas y productos), y no tiene relación con la Peugeot Boxer, las motos Boxer ni el boxeo.
 
 ## Para quién es
 - Casas de repuestos de autos, motos, agrícolas y pesados
@@ -49,6 +49,8 @@ Precios: [Planes y precios](https://boxergestion.com/planes)
 
 ## Contacto y redes
 - Sitio: https://boxergestion.com
+- Ventas por WhatsApp: +54 9 11 8059-0819 (https://wa.me/5491180590819)
+- Demo gratuita: https://boxergestion.com/sistema-gestion-casas-de-repuestos
 - Instagram: https://www.instagram.com/boxergestion/
 - LinkedIn: https://www.linkedin.com/company/boxer-gestion/
 - TikTok: https://www.tiktok.com/@boxer.gestion
