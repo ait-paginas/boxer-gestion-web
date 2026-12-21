@@ -226,6 +226,18 @@
     }
   }
 
+  // Evento para GA4 (G-12M94GPP1C). Va con send_to para que no llegue a Google
+  // Ads como otro evento: la conversion de Ads se dispara aparte. La medicion
+  // nunca frena el envio.
+  var GA4 = 'G-12M94GPP1C';
+  function eventoGA4(nombre, params) {
+    try {
+      var p = { send_to: GA4 };
+      for (var k in params) if (params[k]) p[k] = params[k];
+      if (window.gtag) window.gtag('event', nombre, p);
+    } catch (e) { /* nada */ }
+  }
+
   function formularios() {
     $$('[data-bxform]').forEach(function (form) {
       var tarjeta = form.parentNode;
@@ -291,6 +303,13 @@
             window.dataLayer.push({
               event: 'lead_formulario', formulario: datos.formulario
             });
+          }
+          // GA4: generate_lead en las demos y sign_up en el curso de IA
+          // (eventos clave que se marcan en la consola de GA4).
+          if (/-demo$/.test(datos.formulario || '')) {
+            eventoGA4('generate_lead', { formulario: datos.formulario });
+          } else if (datos.formulario === 'comunidad-clases-ia') {
+            eventoGA4('sign_up', { method: 'curso-ia', formulario: datos.formulario });
           }
           // Conversion de Google Ads (assets/google-ads.js). Solo demos: el
           // formulario del curso de IA de Comunidad no es un lead de venta.
@@ -465,6 +484,8 @@
               evento_id: datos.evento_id
             });
           }
+          eventoGA4('sign_up', { method: 'evento', formulario: datos.formulario,
+                                 evento_id: datos.evento_id });
           // Conversion de Google Ads "Inscripcion a webinar" (assets/google-ads.js).
           // Mientras la accion no exista queda en PENDIENTE y no se dispara nada.
           var conv = window.BOXER_CONVERSION_INSCRIPCION;

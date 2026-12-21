@@ -281,9 +281,16 @@ repo y abrir http://localhost:8000.
   configuración vive en el contenedor). Convive con `google-ads.js` sin duplicar
   la conversión (probado). No hay Tag Manager. `boxer.js` hace
   `dataLayer.push({event:'lead_formulario'})` en cada envío, pero GA4 por sí
-  solo no lee ese push: para tener el lead como evento en GA4 hace falta un
-  `gtag('event', 'generate_lead')` (pendiente). La landing de Ads no hace ese
-  push.
+  solo no lee ese push. Por eso, desde 2026-12, `boxer.js` y la landing de Ads
+  mandan además `gtag('event', ...)` con `send_to: 'G-12M94GPP1C'` (así no
+  llega a Google Ads): **`generate_lead`** en cada demo (`-demo` y la landing,
+  con el parámetro `formulario`) y **`sign_up`** en las inscripciones a eventos
+  (`method: evento`) y al curso de IA de Comunidad (`method: curso-ia`). Que
+  cuenten como "eventos clave" se marca en la consola de GA4 (Administrar →
+  Eventos clave), no acá.
+- **`lastmod` del sitemap:** al cambiar una página, poner la fecha del día en
+  su `<lastmod>` de `sitemap.xml`. El bloque de eventos lo mantiene
+  `scripts/eventos.py`.
 - **`cerac-locro-2026.html`** tiene un select con `value="Taller"` y postea a
   otro webhook (`boxer-cerac`). No se revisó contra n8n: si se vuelve a usar,
   mirar ese flujo antes.
