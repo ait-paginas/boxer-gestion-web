@@ -196,6 +196,14 @@ html{scroll-behavior:smooth}
 @keyframes bxSlideRev{from{transform:translateX(calc(-100% + 100vw - 40px))}to{transform:translateX(0)}}
 @keyframes bxGlow{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.6;transform:scale(1.08)}}
 @keyframes bxRing{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.6);opacity:0}}
+/* Menu con 6 links: en pantallas medianas se achica el espacio para que no se parta en dos lineas. */
+@media (max-width: 1240px) {
+  [data-navlinks] { gap: 18px !important; font-size: 13px !important; }
+  [data-navlinks] a, nav [data-magnet] { white-space: nowrap; }
+}
+@media (max-width: 1000px) {
+  [data-navlinks] { gap: 10px !important; }
+}
 @media (max-width: 900px) {
   nav > div { padding: 0 20px !important; }
   section, footer { padding-left: 20px !important; padding-right: 20px !important; }
