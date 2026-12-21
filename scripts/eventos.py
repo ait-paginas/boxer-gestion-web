@@ -796,9 +796,15 @@ def pagina_evento(ev, prox, ahora, c):
 '''
 
 
-def bloque_sitemap(prox):
-    return "\n".join(f"  <url>\n    <loc>{url_pagina(ev)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+def bloque_sitemap(prox, lastmod):
+    return "\n".join(f"  <url>\n    <loc>{url_pagina(ev)}</loc>\n    <lastmod>{lastmod(ev)}</lastmod>\n"
+                     f"    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>"
                      for ev in prox if ev.get("pagina"))
+
+
+def lastmods_actuales(sitemap):
+    """{loc: lastmod} de lo que ya esta en sitemap.xml."""
+    return dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", sitemap or ""))
 
 
 # ---------- main ----------
@@ -831,7 +837,17 @@ def main():
             if previo is not None and MARCA_GENERADO not in previo:
                 sys.exit(f"{archivo} ya existe y no lo genero este script: elegi otro 'pagina' para {ev['id']}")
             salida[archivo] = pagina_evento(ev, prox, ahora, c)
-    salida[SITEMAP] = reemplazar(leer(SITEMAP), {"SITEMAP": bloque_sitemap(prox)}, SITEMAP)
+    # lastmod: si la pagina del evento no cambia se conserva la fecha que ya
+    # tenia (asi --check no falla al dia siguiente); si cambia, va la de hoy.
+    previos = lastmods_actuales(leer(SITEMAP))
+    hoy = local(ahora).date().isoformat()
+
+    def lastmod(ev):
+        archivo = f"{ev['pagina']}.html"
+        if leer(archivo) == salida.get(archivo) and url_pagina(ev) in previos:
+            return previos[url_pagina(ev)]
+        return hoy
+    salida[SITEMAP] = reemplazar(leer(SITEMAP), {"SITEMAP": bloque_sitemap(prox, lastmod)}, SITEMAP)
 
     # Paginas generadas que ya no tienen evento en el JSON.
     huerfanas = [f for f in sorted(os.listdir(RAIZ)) if f.endswith(".html") and f not in salida
