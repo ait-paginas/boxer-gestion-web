@@ -21,11 +21,13 @@
       "oradores": [
         {
           "nombre": "Diego Abanto",
-          "rol": "CEO de Boxer Gestión"
+          "rol": "CEO de Boxer Gestión",
+          "foto": "uploads/diego-abanto.png"
         },
         {
           "nombre": "Nahuel Salomón",
-          "rol": "Creación de producto"
+          "rol": "Creación de producto",
+          "foto": "uploads/nahuel-salomon.png"
         }
       ],
       "portada_texto": "IA avanzada con Claude"
@@ -50,14 +52,17 @@
       "oradores": [
         {
           "nombre": "Diego Abanto",
-          "rol": "CEO de Boxer Gestión"
+          "rol": "CEO de Boxer Gestión",
+          "foto": "uploads/diego-abanto.png"
         },
         {
           "nombre": "Nahuel Salomón",
-          "rol": "Developer de Boxer Gestión"
+          "rol": "Developer de Boxer Gestión",
+          "foto": "uploads/nahuel-salomon.png"
         }
       ],
-      "portada_texto": "IA avanzada con Claude"
+      "portada_texto": "IA avanzada con Claude",
+      "imagen": "uploads/webinar-ia-avanzada-1712.png"
     },
     {
       "id": "WS-1512",
