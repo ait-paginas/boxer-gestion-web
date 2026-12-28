@@ -2,6 +2,35 @@
   "_como_se_usa": "Webinars, workshops, charlas y cursos de /webinars. Para sumar uno, copiar un bloque y cambiar los datos; despues correr: python3 scripts/eventos.py (rearma webinars.html, la pagina propia de cada evento y el sitemap). id = codigo del 'Catalogo de webinars (n8n)' (WEB-DDMM; workshops WS-DDMM). pagina = nombre del archivo de su pagina propia, sin .html (la URL queda boxergestion.com/<pagina>): es la que se pauta. Un evento con varias fechas (ej. el workshop) lleva 'sesiones': [{id, inicio}, ...] en lugar de 'inicio': una sola pagina y su formulario deja elegir la fecha; a n8n llega el id de la fecha elegida. inicio = fecha y hora de Argentina con -03:00. Cuando el evento termina pasa solo a 'Ya realizados'. portada_texto = el texto grande de la portada de la tarjeta (si hay 'imagen', se usa la imagen). grabacion = false saca el boton 'Solicitar grabacion' de los ya realizados (los workshops no se graban: invitan a sumarse al proximo). bonus = recuadro naranja en la pagina. Oradores: rol y foto opcional (archivo en uploads/). completo = true lo saca del formulario y muestra 'Cupo completo'. borrador = true mientras Joana no confirme los textos: scripts/chequear.py frena la publicacion si queda alguno en true.",
   "eventos": [
     {
+      "id": "WEB-1401",
+      "borrador": true,
+      "pagina": "webinar-ia-avanzada-claude-enero",
+      "tipo": "webinar",
+      "titulo": "Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude",
+      "bajada": "Para quienes ya usan Claude y quieren sacarle más provecho: Ordená tus instrucciones, automatizá las tareas que repetís y trabajá con buenas prácticas.",
+      "inicio": "2027-01-14T13:00:00-03:00",
+      "duracion_min": 60,
+      "modalidad": "Online y en vivo por Google Meet",
+      "gratis": true,
+      "para_quien": "Casas de repuestos que ya usan Claude o alguna IA y todavía no trabajan con Boxer. Nivel intermedio.",
+      "temario": [
+        "Qué es GitHub y cómo usarlo para guardar y ordenar tus instrucciones, plantillas y archivos de trabajo con Claude.",
+        "Rutinas: Tareas que Claude hace solo y en el horario que le digas (reportes, recordatorios, seguimientos).",
+        "Buenas prácticas: Cómo darle contexto, cuidar los datos de tu negocio y revisar lo que produce."
+      ],
+      "oradores": [
+        {
+          "nombre": "Diego Abanto",
+          "rol": "CEO de Boxer Gestión"
+        },
+        {
+          "nombre": "Nahuel Salomón",
+          "rol": "Creación de producto"
+        }
+      ],
+      "portada_texto": "IA avanzada con Claude"
+    },
+    {
       "id": "WEB-1712",
       "borrador": false,
       "pagina": "webinar-ia-avanzada-claude",
