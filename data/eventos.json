@@ -3,7 +3,7 @@
   "eventos": [
     {
       "id": "WEB-1401",
-      "borrador": true,
+      "borrador": false,
       "pagina": "webinar-ia-avanzada-claude-enero",
       "tipo": "webinar",
       "titulo": "Aprendé IA avanzada: GitHub, rutinas y buenas prácticas para el uso de Claude",

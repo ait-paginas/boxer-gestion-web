@@ -32,12 +32,6 @@
   </url>
 <!-- EVENTOS:SITEMAP:INICIO (lo genera scripts/eventos.py desde data/eventos.json: no editar a mano) -->
   <url>
-    <loc>https://boxergestion.com/webinar-cuenta-corriente-ia</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://boxergestion.com/workshop-ia-casas-de-repuestos</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
