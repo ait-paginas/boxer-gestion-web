@@ -35,3 +35,16 @@
   for = "/llms.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+
+# Eventos que no se dieron (Joana, 28/12/2026): sus paginas se sacaron y los links
+# que hayan quedado en anuncios o mensajes van al listado. 302 porque pueden volver:
+# al recrear la pagina, borrar su redireccion.
+[[redirects]]
+  from = "/workshop-ia-casas-de-repuestos"
+  to = "/webinars"
+  status = 302
+
+[[redirects]]
+  from = "/webinar-cuenta-corriente-ia"
+  to = "/webinars"
+  status = 302
